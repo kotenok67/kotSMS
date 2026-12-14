@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>kotSMS v8.0 Video</title>
+<title>kotSMS v8.2 Fix</title>
 <style>
   :root { --bg:#0f1117; --panel:#181b24; --panel-l:#222634; --acc:#ff8c42; --acc-h:#ff771f; --txt:#f3f4f6; --mut:#9ca3af; --out:#ff8c42; --in:#262b38; --brd:rgba(255,255,255,.1); --wall:#0f1117; --fs:15px; }
   body.t-ocean { --bg:#0b131e; --panel:#111d2e; --panel-l:#192940; --acc:#38bdf8; --acc-h:#0ea5e9; --out:#0284c7; --in:#1e2f47; }
@@ -64,12 +64,12 @@
   .u-sub.on { color:#4ade80; }
   .u-sub.typ { color:var(--acc); font-weight:600; }
   
-  .badge { background:var(--acc); color:#fff; font-size:11px; font-weight:700; padding:2px 6px; border-radius:10px; min-width:18px; text-align:center; flex-shrink:0; }
+  .badge { background:#ef4444; color:#fff; font-size:11px; font-weight:700; padding:2px 6px; border-radius:10px; min-width:18px; text-align:center; flex-shrink:0; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
   .mute-icon { font-size:12px; opacity:0.5; margin-right:2px; }
 
   .p-tag { background:var(--bg); border:1px solid var(--brd); color:var(--mut); padding:7px 10px; border-radius:9px; font-size:12px; flex-shrink:0; cursor:pointer; }
 
-  .chat { flex:1; display:flex; flex-direction:column; background:var(--wall); background-size:cover; background-position:center; height:100%; }
+  .chat { flex:1; display:flex; flex-direction:column; background:var(--wall); background-size:cover; background-position:center; height:100%; position:relative; }
   .chat-hd { padding:12px 16px; background:rgba(24,27,36,.94); border-bottom:1px solid var(--brd); display:flex; align-items:center; gap:10px; min-height:66px; }
   .back { display:none; background:transparent; border:none; color:var(--txt); font-size:28px; cursor:pointer; padding:4px 12px 4px 0; }
   .peer-btn { display:flex; align-items:center; gap:11px; flex:1; cursor:pointer; padding:4px 8px; border-radius:12px; overflow:hidden; }
@@ -82,7 +82,6 @@
   .msg.out { align-self:flex-end; background:var(--out); color:#fff; border-bottom-right-radius:4px; }
   .msg.in { align-self:flex-start; background:var(--in); color:var(--txt); border-bottom-left-radius:4px; }
   
-  /* Медиа в сообщениях */
   .msg img, .msg video { max-width:100%; max-height:240px; border-radius:10px; display:block; margin-bottom:3px; cursor:zoom-in; background:#000; }
 
   .m-txt { display:inline; }
@@ -117,14 +116,12 @@
   .mcard { width:100%; max-width:380px; background:var(--panel); border:1px solid var(--brd); border-radius:24px; padding:22px; text-align:center; position:relative; }
   .mclose { position:absolute; top:12px; right:14px; background:var(--panel-l); border:none; color:var(--mut); width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:16px; }
   
-  /* Большая аватарка с поддержкой видео */
   .big-ava { width:90px; height:90px; border-radius:50%; margin:0 auto 10px; background:var(--panel-l); display:flex; align-items:center; justify-content:center; font-size:42px; overflow:hidden; border:3px solid var(--acc); }
   .big-ava img, .big-ava video { width:100%; height:100%; object-fit:cover; }
 
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:16px 0; }
   .st { background:var(--bg); border:1px solid var(--brd); border-radius:12px; padding:10px 6px; }
   
-  /* Канвас для обрезки */
   #cropC { border-radius:16px; border:2px solid var(--acc); background:#090a0f; max-width:100%; touch-action:none; margin:12px 0; }
   .zrow { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
   .zrow input { flex:1; accent-color:var(--acc); }
@@ -158,7 +155,7 @@
     <input type="password" id="inPass" placeholder="Пароль">
     <button type="submit" id="bSub" class="btn">Войти в kotSMS</button>
     <div id="errBox" class="err"></div>
-    <div style="font-size:11px;color:var(--mut);margin-top:12px;opacity:.6">Версия 8.0 Video</div>
+    <div style="font-size:11px;color:var(--mut);margin-top:12px;opacity:.6">Версия 8.2 Fix</div>
   </form>
 </div>
 
@@ -193,7 +190,6 @@
       <div class="sgrp">
         <label>Аватарка (Фото или Видео)</label>
         <div class="av-grid" id="avPick"></div>
-        <!-- Поддержка video/* -->
         <input type="file" id="fAva" accept="image/*,video/*" class="hid" onchange="startCrop(event,'ava')">
         <button type="button" class="btn-sec" onclick="document.getElementById('fAva').click()">📷 Загрузить фото/видео</button>
       </div>
@@ -254,7 +250,6 @@
       </div>
       <div id="mList" class="msgs"></div>
       <form class="bar" onsubmit="event.preventDefault(); sendMsg();">
-        <!-- Поддержка video/* -->
         <input type="file" id="fImg" accept="image/*,video/*" class="hid" onchange="startCrop(event,'chat')">
         <button type="button" class="ibtn" onclick="document.getElementById('fImg').click()">🖼️</button>
         <input type="text" id="mIn" placeholder="Сообщение..." oninput="onTyp()">
@@ -291,6 +286,10 @@
     <button type="button" class="mclose" onclick="document.getElementById('cMod').classList.add('hid')">✕</button>
     <h3 id="cTit" style="font-size:17px">Настройте захват</h3>
     <div style="font-size:12px;color:var(--mut)">Для видео: выберите кадр для обложки</div>
+    <!-- Добавлен контейнер для превью видео -->
+    <div id="vidPreviewContainer" style="display:none; margin-bottom:10px;">
+        <video id="vidPreview" autoplay loop muted playsinline style="width:100%; border-radius:12px; max-height:200px;"></video>
+    </div>
     <canvas id="cropC" width="250" height="250"></canvas>
     <div class="zrow"><span>➖</span><input type="range" id="cZoom" min="0.4" max="3" step="0.02" value="1" oninput="updZoom(this.value)"><span>➕</span></div>
     <button type="button" class="btn" onclick="doneCrop()">✅ Готово</button>
@@ -320,6 +319,7 @@ const VID_TAG = "__VID__:";
 let mode='login', me=null, users=[], chatPeers=new Set(), peer=null, timer=null, lastGId=0, lastSig='', typT=null, isTyp=false, snd=localStorage.getItem('kotsms_sound')!=='off';
 
 let myPrefs = JSON.parse(localStorage.getItem('kotsms_prefs')) || { pinned:[], muted:[], blocked:[] };
+let lastMsgTime = {}; 
 
 const sTh=localStorage.getItem('kotsms_theme')||''; if(sTh) document.body.className=sTh;
 const sFs=localStorage.getItem('kotsms_font')||'15px'; document.documentElement.style.setProperty('--fs',sFs);
@@ -330,20 +330,16 @@ async function sbGet(t,q){ try{ const r=await fetch(URL_SB+t+'?'+q,{headers:hdr(
 async function sbAdd(t,row){ try{ const r=await fetch(URL_SB+t,{method:'POST',headers:hdr({'Prefer':'return=representation'}),body:JSON.stringify(row)}); return r.ok?{ok:1}:{e:await r.text()}; }catch(e){return{e:e.message};} }
 async function sbUpd(t,q,row){ try{ await fetch(URL_SB+t+'?'+q,{method:'PATCH',headers:hdr(),body:JSON.stringify(row)}); }catch(e){} }
 
-// Улучшенная функция установки аватара (поддержка видео)
 function setAvaEl(el,v){ 
   if(!el)return; 
   if(!v) { el.innerHTML='🐱'; return; }
   
   if(v.startsWith(VID_TAG)){
-    // Это видео
     const src = v.slice(VID_TAG.length);
     el.innerHTML = `<video src="${src}" autoplay loop muted playsinline></video>`;
   } else if(v.startsWith('data:image')){
-    // Это картинка
     el.innerHTML = `<img src="${v}">`;
   } else {
-    // Это эмодзи
     el.innerHTML = v;
   }
 }
@@ -411,21 +407,29 @@ function startCrop(ev,m){
       const v=document.createElement('video');
       v.src=e.target.result;
       v.muted=true; v.playsInline=true;
+      
+      // Показываем превью видео в модалке
+      const vidPrev = document.getElementById('vidPreview');
+      const vidCont = document.getElementById('vidPreviewContainer');
+      vidPrev.src = e.target.result;
+      vidCont.style.display = 'block';
+      
       v.onloadeddata=()=>{
-        v.currentTime=0.5; // Берем кадр с середины начала
+        v.currentTime=0.5; 
       };
       v.onseeked=()=>{
-        // Создаем временный канвас чтобы получить картинку из видео
         const tc=document.createElement('canvas');
         tc.width=v.videoWidth; tc.height=v.videoHeight;
         tc.getContext('2d').drawImage(v,0,0);
         
         const im=new Image();
         im.src=tc.toDataURL();
-        initCrop(im, m, true, e.target.result); // Передаем и картинку для превью, и исходное видео
+        initCrop(im, m, true, e.target.result); 
       };
     } else {
-      // Обработка фото
+      // Скрываем превью видео если это фото
+      document.getElementById('vidPreviewContainer').style.display = 'none';
+      
       const im=new Image();
       im.onload=()=>initCrop(im, m, false, null);
       im.src=e.target.result;
@@ -443,7 +447,7 @@ function initCrop(im, m, isVideoSource, originalVideoSrc){
   cr={
     m, 
     img:im, 
-    vid: originalVideoSrc, // Сохраняем ссылку на видео если есть
+    vid: originalVideoSrc, 
     s:fs,
     x:(c.width-im.width*fs)/2,
     y:(c.height-im.height*fs)/2,
@@ -484,33 +488,28 @@ cc.addEventListener('touchend',()=>cr.drag=false);
 
 async function doneCrop(){
   if(!cr.img)return;
-  const sc=document.getElementById('cropC'), oc=document.createElement('canvas');
-  oc.width=cr.m==='ava'?140:(cr.m==='wall'?520:600);
-  oc.height=Math.round(oc.width*(sc.height/sc.width));
-  const rt=oc.width/sc.width;
-  oc.getContext('2d').drawImage(cr.img,cr.x*rt,cr.y*rt,cr.img.width*cr.s*rt,cr.img.height*cr.s*rt);
-  
-  // Если это видео, мы сохраняем исходное видео, но используем обрезанную картинку как превью? 
-  // Нет, для простоты в этом коде мы сохраняем ПОЛНОЕ видео, но пользователь видит превью.
-  // В реальном приложении нужно обрезать видео через FFmpeg.wasm, здесь слишком тяжело.
-  // Поэтому: если выбрано видео, мы сохраняем исходный blob видео.
   
   let finalData;
   let tag = IMG_TAG;
 
   if(cr.vid){
-    // Если было видео, сохраняем его оригинал (так как обрезать видео в браузере сложно без сервера)
-    // Но мы можем сохранить его как base64 если оно маленькое, или просто ссылку если бы был сервер
-    // Для демо сохраним как есть, но пометим тегом VID
+    // Если видео, сохраняем оригинал
     finalData = cr.vid; 
     tag = VID_TAG;
   } else {
-    // Если фото, сохраняем обрезанный канвас
+    // Если фото, обрезаем
+    const sc=document.getElementById('cropC'), oc=document.createElement('canvas');
+    oc.width=cr.m==='ava'?140:(cr.m==='wall'?520:600);
+    oc.height=Math.round(oc.width*(sc.height/sc.width));
+    const rt=oc.width/sc.width;
+    oc.getContext('2d').drawImage(cr.img,cr.x*rt,cr.y*rt,cr.img.width*cr.s*rt,cr.img.height*cr.s*rt);
     finalData = oc.toDataURL('image/jpeg',0.76);
   }
 
   const m=cr.m;
-  document.getElementById('cMod').classList.add('hid'); cr.img=null; cr.vid=null;
+  document.getElementById('cMod').classList.add('hid'); 
+  document.getElementById('vidPreviewContainer').style.display = 'none';
+  cr.img=null; cr.vid=null;
 
   if(m==='ava'&&me){ 
     me.avatar=tag+finalData; 
@@ -660,12 +659,18 @@ async function sync(init){
   const ur = await sbGet('kotsms_users', 'select=*');
   if(ur.d) users = ur.d;
 
-  const mr = await sbGet('kotsms_msgs', 'select=id,chat_id,sender,text&order=id.desc&limit=100');
+  const mr = await sbGet('kotsms_msgs', 'select=id,chat_id,sender,text,time&order=id.desc&limit=100');
   if(mr.d){
     const ns = new Set();
     mr.d.forEach(m=>{
       const pts = String(m.chat_id||'').split('__');
-      if(pts.length===2 && pts.includes(me.login)) ns.add(pts[0]===me.login ? pts[1] : pts[0]);
+      if(pts.length===2 && pts.includes(me.login)) {
+         const other = pts[0]===me.login ? pts[1] : pts[0];
+         ns.add(other);
+         if(!lastMsgTime[other] || m.time > lastMsgTime[other]){
+            lastMsgTime[other] = m.time;
+         }
+      }
     });
     if(peer) ns.add(peer);
     chatPeers = ns;
@@ -744,11 +749,17 @@ function makeUserRow(u, showProfBtn){
 function drawChats(){
   const box = document.getElementById('pChats');
   let list = users.filter(u => u.login !== me.login && chatPeers.has(u.login));
+  
   list.sort((a,b) => {
     const pA = isPinned(a.login) ? 1 : 0;
     const pB = isPinned(b.login) ? 1 : 0;
-    return pB - pA;
+    if(pA !== pB) return pB - pA;
+    
+    const timeA = lastMsgTime[a.login] || 0;
+    const timeB = lastMsgTime[b.login] || 0;
+    return timeB - timeA;
   });
+
   box.innerHTML = '';
   if(!list.length){
     box.innerHTML = '<div style="color:var(--mut);text-align:center;padding:26px 14px;font-size:13px;line-height:1.5">Список чатов пуст 🐾<br>Откройте <b>«🔍 Поиск»</b> и введите юзернейм друга!</div>';
@@ -917,24 +928,11 @@ function drawBgs(){
   GRADS.forEach(g=>{ const d=document.createElement('div'); d.className='sw'+(cur===g?' sel':''); d.style.background=g; d.onclick=()=>setBg(g); b.appendChild(d); });
 }
 function setBg(v){ 
-  // Проверка на видео-фон
   if(v.startsWith(VID_TAG)){
      const src = v.slice(VID_TAG.length);
-     document.documentElement.style.setProperty('--wall', `url(${src})`); // Fallback
-     // Для видео-фона нужен отдельный элемент, но CSS var не поддерживает теги video.
-     // Поэтому просто ставим картинку-заглушку или цвет, если это видео.
-     // В полной версии нужно добавлять <video> в .chat
-  } else {
-     document.documentElement.style.setProperty('--wall',v); 
-  }
-  localStorage.setItem('kotsms_chat_bg',v); 
-  drawBgs(); 
-  
-  // Хак для видео-фона
-  const chatDiv = document.querySelector('.chat');
-  let bgVid = document.getElementById('bgVideo');
-  if(v.startsWith(VID_TAG)){
-     const src = v.slice(VID_TAG.length);
+     document.documentElement.style.setProperty('--wall', `url(${src})`); 
+     const chatDiv = document.querySelector('.chat');
+     let bgVid = document.getElementById('bgVideo');
      if(!bgVid){
         bgVid = document.createElement('video');
         bgVid.id = 'bgVideo';
@@ -949,8 +947,12 @@ function setBg(v){
      bgVid.src = src;
      bgVid.style.display = 'block';
   } else {
+     document.documentElement.style.setProperty('--wall',v); 
+     const bgVid = document.getElementById('bgVideo');
      if(bgVid) bgVid.style.display = 'none';
   }
+  localStorage.setItem('kotsms_chat_bg',v); 
+  drawBgs(); 
 }
 function setTheme(t){ document.body.className=t; localStorage.setItem('kotsms_theme',t); }
 function setFs(s){ document.documentElement.style.setProperty('--fs',s); localStorage.setItem('kotsms_font',s); ['13px','15px','18px'].forEach(x=>document.getElementById('f'+parseInt(x)).classList.toggle('act',x===s)); }
