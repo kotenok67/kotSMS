@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>kotSMS v5.1</title>
+<title>kotSMS v5.2</title>
 <style>
   :root { --bg:#0f1117; --panel:#181b24; --panel-l:#222634; --acc:#ff8c42; --acc-h:#ff771f; --txt:#f3f4f6; --mut:#9ca3af; --out:#ff8c42; --in:#262b38; --brd:rgba(255,255,255,.08); --wall:#0f1117; --fs:15px; }
   body.t-ocean { --bg:#0b131e; --panel:#111d2e; --panel-l:#192940; --acc:#38bdf8; --acc-h:#0ea5e9; --out:#0284c7; --in:#1e2f47; }
@@ -14,25 +14,31 @@
   body.t-cherry { --bg:#170d10; --panel:#241419; --panel-l:#331c23; --acc:#fb7185; --acc-h:#f43f5e; --out:#be123c; --in:#3b2028; }
   body.t-graphite { --bg:#121212; --panel:#1c1c1c; --panel-l:#292929; --acc:#a3e635; --acc-h:#84cc16; --out:#4d7c0f; --in:#2e2e2e; }
 
-  * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif; }
-  body { background:var(--bg); color:var(--txt); height:100dvh; display:flex; justify-content:center; overflow:hidden; transition:.3s; }
-  @keyframes pop { from{opacity:0;transform:translateY(8px) scale(.98)} to{opacity:1;transform:none} }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,-apple-system,sans-serif; -webkit-tap-highlight-color:transparent; }
+  html, body { width:100%; height:100%; background:var(--bg); color:var(--txt); overflow:hidden; }
+  body { display:flex; justify-content:center; align-items:center; }
 
-  .auth { width:100%; max-width:400px; margin:auto; padding:26px; background:var(--panel); border-radius:24px; border:1px solid var(--brd); text-align:center; animation:pop .35s ease; }
+  .hid { display:none !important; pointer-events:none !important; }
+
+  .auth { width:92%; max-width:400px; padding:26px; background:var(--panel); border-radius:24px; border:1px solid var(--brd); text-align:center; position:relative; z-index:10; }
   .logo { font-size:30px; font-weight:800; color:var(--acc); margin-bottom:4px; }
   .tabs { display:flex; background:var(--bg); border-radius:12px; padding:4px; margin:16px 0; }
-  .tab { flex:1; padding:9px; border:none; background:none; color:var(--mut); font-weight:600; border-radius:9px; cursor:pointer; }
+  .tab { flex:1; padding:10px; border:none; background:none; color:var(--mut); font-weight:600; border-radius:9px; cursor:pointer; }
   .tab.act { background:var(--panel-l); color:var(--txt); }
-  input[type=text],input[type=password] { width:100%; padding:12px 14px; margin-bottom:10px; border-radius:13px; border:1px solid var(--brd); background:var(--bg); color:var(--txt); font-size:15px; outline:none; }
+  
+  input[type=text], input[type=password] {
+    width:100%; padding:13px 15px; margin-bottom:11px; border-radius:13px; border:1px solid var(--brd);
+    background:var(--bg); color:var(--txt); font-size:16px; outline:none; user-select:text; -webkit-user-select:text;
+  }
   input:focus { border-color:var(--acc); }
-  .btn { width:100%; padding:13px; border:none; border-radius:13px; background:var(--acc); color:#fff; font-size:15px; font-weight:700; cursor:pointer; transition:.15s; }
-  .btn:hover { background:var(--acc-h); }
+  
+  .btn { width:100%; padding:14px; border:none; border-radius:13px; background:var(--acc); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+  .btn:active { opacity:0.85; transform:scale(0.98); }
   .btn-sec { width:100%; padding:10px; border-radius:11px; border:1px solid var(--brd); background:var(--panel-l); color:var(--txt); font-size:13px; font-weight:600; cursor:pointer; }
-  .btn-sec:hover { border-color:var(--acc); }
-  .err { color:#fca5a5; background:rgba(239,68,68,.15); border-radius:10px; padding:8px; font-size:12px; margin-top:10px; display:none; word-break:break-word; }
+  .err { color:#fca5a5; background:rgba(239,68,68,.15); border-radius:10px; padding:9px; font-size:12px; margin-top:10px; display:none; word-break:break-word; }
 
-  .app { width:100%; max-width:1020px; height:100dvh; display:flex; background:var(--panel); border-x:1px solid var(--brd); }
-  .side { width:330px; border-right:1px solid var(--brd); display:flex; flex-direction:column; background:var(--panel); }
+  .app { width:100%; max-width:1020px; height:100%; height:100dvh; display:flex; background:var(--panel); border-left:1px solid var(--brd); border-right:1px solid var(--brd); position:relative; z-index:5; }
+  .side { width:330px; border-right:1px solid var(--brd); display:flex; flex-direction:column; background:var(--panel); height:100%; }
   .side-hd { padding:14px 16px; border-bottom:1px solid var(--brd); display:flex; align-items:center; gap:10px; cursor:pointer; }
   .ava-w { position:relative; flex-shrink:0; }
   .ava { width:42px; height:42px; border-radius:50%; background:var(--panel-l); display:flex; align-items:center; justify-content:center; font-size:20px; overflow:hidden; border:1px solid var(--brd); }
@@ -43,36 +49,35 @@
   .nav { display:flex; border-bottom:1px solid var(--brd); }
   .nbtn { flex:1; padding:12px 4px; background:none; border:none; color:var(--mut); font-weight:600; font-size:13px; cursor:pointer; border-bottom:2px solid transparent; }
   .nbtn.act { color:var(--acc); border-bottom-color:var(--acc); }
-  .pane { flex:1; overflow-y:auto; padding:10px; }
+  .pane { flex:1; overflow-y:auto; padding:10px; -webkit-overflow-scrolling:touch; }
 
-  .u-item { display:flex; align-items:center; gap:11px; padding:10px; border-radius:14px; cursor:pointer; margin-bottom:4px; transition:.15s; }
+  .u-item { display:flex; align-items:center; gap:11px; padding:10px; border-radius:14px; cursor:pointer; margin-bottom:4px; }
   .u-item:hover,.u-item.act { background:var(--panel-l); }
   .u-inf { flex:1; overflow:hidden; }
   .u-nm { font-weight:600; font-size:15px; }
   .u-sub { font-size:12px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .u-sub.on { color:#4ade80; }
   .u-sub.typ { color:var(--acc); font-weight:600; }
-  .p-tag { background:var(--bg); border:1px solid var(--brd); color:var(--mut); padding:5px 9px; border-radius:9px; font-size:11px; }
+  .p-tag { background:var(--bg); border:1px solid var(--brd); color:var(--mut); padding:6px 10px; border-radius:9px; font-size:11px; }
 
-  .chat { flex:1; display:flex; flex-direction:column; background:var(--wall); background-size:cover; background-position:center; transition:.3s; }
-  .chat-hd { padding:12px 16px; background:rgba(24,27,36,.9); backdrop-filter:blur(10px); border-bottom:1px solid var(--brd); display:flex; align-items:center; gap:10px; min-height:68px; }
-  .back { display:none; background:none; border:none; color:var(--txt); font-size:24px; cursor:pointer; padding-right:6px; }
+  .chat { flex:1; display:flex; flex-direction:column; background:var(--wall); background-size:cover; background-position:center; height:100%; }
+  .chat-hd { padding:12px 16px; background:rgba(24,27,36,.92); border-bottom:1px solid var(--brd); display:flex; align-items:center; gap:10px; min-height:66px; }
+  .back { display:none; background:none; border:none; color:var(--txt); font-size:26px; cursor:pointer; padding:0 8px 0 0; }
   .peer-btn { display:flex; align-items:center; gap:11px; flex:1; cursor:pointer; padding:4px 8px; border-radius:12px; }
-  .peer-btn:hover { background:rgba(255,255,255,.05); }
 
-  .msgs { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:9px; }
-  .msg { max-width:76%; padding:10px 14px; border-radius:18px; font-size:var(--fs); line-height:1.4; word-wrap:break-word; animation:pop .2s ease; }
+  .msgs { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:9px; -webkit-overflow-scrolling:touch; }
+  .msg { max-width:78%; padding:10px 14px; border-radius:18px; font-size:var(--fs); line-height:1.4; word-wrap:break-word; }
   .msg.out { align-self:flex-end; background:var(--out); color:#fff; border-bottom-right-radius:4px; }
   .msg.in { align-self:flex-start; background:var(--in); color:var(--txt); border-bottom-left-radius:4px; }
   .msg img { max-width:100%; max-height:250px; border-radius:11px; display:block; margin-bottom:4px; cursor:zoom-in; }
   .tm { font-size:10px; opacity:.72; text-align:right; margin-top:3px; }
 
-  .bar { padding:12px 14px calc(22px + env(safe-area-inset-bottom,0px)) 14px; background:rgba(24,27,36,.94); backdrop-filter:blur(10px); border-top:1px solid var(--brd); display:flex; gap:8px; align-items:center; }
-  .bar input[type=text] { margin:0; border-radius:18px; padding:12px 15px; background:rgba(15,17,23,.85); }
+  .bar { padding:12px 14px calc(22px + env(safe-area-inset-bottom,0px)) 14px; background:rgba(24,27,36,.95); border-top:1px solid var(--brd); display:flex; gap:8px; align-items:center; }
+  .bar input[type=text] { margin:0; border-radius:18px; padding:12px 15px; background:rgba(15,17,23,.9); }
   .ibtn { width:44px; height:44px; border:1px solid var(--brd); border-radius:15px; background:var(--panel-l); color:var(--txt); font-size:18px; cursor:pointer; flex-shrink:0; }
   .sbtn { height:44px; padding:0 18px; border:none; border-radius:15px; background:var(--acc); color:#fff; font-weight:700; font-size:16px; cursor:pointer; flex-shrink:0; }
 
-  .sbox { padding:14px; display:flex; flex-direction:column; gap:14px; overflow-y:auto; }
+  .sbox { padding:14px; display:flex; flex-direction:column; gap:14px; overflow-y:auto; -webkit-overflow-scrolling:touch; }
   .sgrp { background:rgba(255,255,255,.02); border:1px solid var(--brd); border-radius:15px; padding:11px; }
   .sgrp label { display:block; font-size:11px; font-weight:700; text-transform:uppercase; color:var(--mut); margin-bottom:8px; }
   .av-grid { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:9px; }
@@ -83,24 +88,23 @@
   .sw { height:40px; border-radius:10px; border:2px solid rgba(255,255,255,.12); cursor:pointer; }
   .sw.sel { border-color:var(--acc); }
   .f-grid { display:flex; gap:6px; }
-  .fbtn { flex:1; padding:7px; border-radius:9px; border:1px solid var(--brd); background:var(--panel-l); color:var(--txt); font-size:12px; cursor:pointer; }
+  .fbtn { flex:1; padding:8px; border-radius:9px; border:1px solid var(--brd); background:var(--panel-l); color:var(--txt); font-size:12px; cursor:pointer; }
   .fbtn.act { border-color:var(--acc); color:var(--acc); }
-  .out-btn { padding:12px; border-radius:13px; border:1px solid rgba(248,113,113,.4); background:rgba(248,113,113,.12); color:#f87171; font-weight:700; cursor:pointer; }
+  .out-btn { padding:13px; border-radius:13px; border:1px solid rgba(248,113,113,.4); background:rgba(248,113,113,.12); color:#f87171; font-weight:700; cursor:pointer; }
 
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,.8); backdrop-filter:blur(5px); z-index:90; display:flex; align-items:center; justify-content:center; padding:16px; }
-  .mcard { width:100%; max-width:380px; background:var(--panel); border:1px solid var(--brd); border-radius:24px; padding:22px; text-align:center; position:relative; animation:pop .25s ease; }
-  .mclose { position:absolute; top:12px; right:14px; background:var(--panel-l); border:none; color:var(--mut); width:30px; height:30px; border-radius:50%; cursor:pointer; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.82); z-index:90; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .mcard { width:100%; max-width:380px; background:var(--panel); border:1px solid var(--brd); border-radius:24px; padding:22px; text-align:center; position:relative; }
+  .mclose { position:absolute; top:12px; right:14px; background:var(--panel-l); border:none; color:var(--mut); width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:16px; }
   .big-ava { width:90px; height:90px; border-radius:50%; margin:0 auto 10px; background:var(--panel-l); display:flex; align-items:center; justify-content:center; font-size:42px; overflow:hidden; border:3px solid var(--acc); }
   .big-ava img { width:100%; height:100%; object-fit:cover; }
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:16px 0; }
   .st { background:var(--bg); border:1px solid var(--brd); border-radius:12px; padding:10px 6px; }
-  #cropC { border-radius:16px; border:2px solid var(--acc); cursor:grab; background:#090a0f; max-width:100%; touch-action:none; margin:12px 0; }
+  #cropC { border-radius:16px; border:2px solid var(--acc); background:#090a0f; max-width:100%; touch-action:none; margin:12px 0; }
   .zrow { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
   .zrow input { flex:1; accent-color:var(--acc); }
   .lb { position:fixed; inset:0; background:rgba(0,0,0,.9); z-index:100; display:flex; align-items:center; justify-content:center; padding:16px; }
   .lb img { max-width:95vw; max-height:90vh; border-radius:12px; }
-  .empty { margin:auto; text-align:center; color:var(--mut); padding:22px; background:rgba(15,17,23,.65); border-radius:20px; max-width:320px; }
-  .hid { display:none !important; }
+  .empty { margin:auto; text-align:center; color:var(--mut); padding:22px; background:rgba(15,17,23,.7); border-radius:20px; max-width:310px; }
 
   @media (max-width:700px) {
     .side { width:100%; }
@@ -118,30 +122,30 @@
   <div class="logo">🐱 kotSMS</div>
   <div style="color:var(--mut);font-size:13px">Уютный мессенджер для друзей</div>
   <div class="tabs">
-    <button id="tLog" class="tab act" onclick="setMode('login')">Войти</button>
-    <button id="tReg" class="tab" onclick="setMode('reg')">Создать аккаунт</button>
+    <button type="button" id="tLog" class="tab act" onclick="setMode('login')">Войти</button>
+    <button type="button" id="tReg" class="tab" onclick="setMode('reg')">Создать аккаунт</button>
   </div>
-  <input type="text" id="inLog" placeholder="Логин (англ. буквы и цифры)" autocomplete="off">
-  <input type="password" id="inPass" placeholder="Пароль">
-  <button id="bSub" class="btn" onclick="doAuth()">Войти в kotSMS</button>
+  <input type="text" id="inLog" placeholder="Логин (англ. буквы и цифры)" autocomplete="username" autocapitalize="none">
+  <input type="password" id="inPass" placeholder="Пароль" autocomplete="current-password">
+  <button type="button" id="bSub" class="btn" onclick="doAuth()">Войти в kotSMS</button>
   <div id="errBox" class="err"></div>
-  <div style="font-size:11px;color:var(--mut);margin-top:12px;opacity:.6">Версия 5.1</div>
+  <div style="font-size:11px;color:var(--mut);margin-top:12px;opacity:.6">Версия 5.2 (Исправлен ввод и автовход)</div>
 </div>
 
 <div id="appS" class="app hid">
   <div class="side">
     <div class="side-hd" onclick="openProf(me.login)">
       <div class="ava-w"><div id="myAva" class="ava">🐱</div><div class="dot on"></div></div>
-      <div><div id="myNm" style="font-weight:700">user</div><div style="font-size:12px;color:#4ade80">В сети • Профиль</div></div>
+      <div><div id="myNm" style="font-weight:700">user</div><div style="font-size:12px;color:#4ade80">В сети • Мой профиль</div></div>
     </div>
     <div class="nav">
-      <button id="nChats" class="nbtn act" onclick="setTab('chats')">💬 Чаты</button>
-      <button id="nSearch" class="nbtn" onclick="setTab('search')">🔍 Поиск</button>
-      <button id="nSet" class="nbtn" onclick="setTab('set')">⚙️ Настройки</button>
+      <button type="button" id="nChats" class="nbtn act" onclick="setTab('chats')">💬 Чаты</button>
+      <button type="button" id="nSearch" class="nbtn" onclick="setTab('search')">🔍 Поиск</button>
+      <button type="button" id="nSet" class="nbtn" onclick="setTab('set')">⚙️ Настройки</button>
     </div>
     <div id="pChats" class="pane"></div>
     <div id="pSearch" class="pane hid">
-      <input type="text" id="qSearch" placeholder="Введите логин друга..." oninput="drawSearch()">
+      <input type="text" id="qSearch" placeholder="Введите логин друга..." oninput="drawSearch()" autocapitalize="none">
       <div id="resSearch"></div>
     </div>
     <div id="pSet" class="sbox hid">
@@ -149,43 +153,43 @@
         <label>Аватарка</label>
         <div class="av-grid" id="avPick"></div>
         <input type="file" id="fAva" accept="image/*" class="hid" onchange="startCrop(event,'ava')">
-        <button class="btn-sec" onclick="document.getElementById('fAva').click()">📷 Загрузить и обрезать фото</button>
+        <button type="button" class="btn-sec" onclick="document.getElementById('fAva').click()">📷 Загрузить и обрезать фото</button>
       </div>
       <div class="sgrp">
         <label>Фон и градиенты чата</label>
         <div class="bg-grid" id="bgPick"></div>
         <input type="file" id="fBg" accept="image/*" class="hid" onchange="startCrop(event,'wall')">
-        <button class="btn-sec" onclick="document.getElementById('fBg').click()">🖼️ Свои обои из галереи</button>
+        <button type="button" class="btn-sec" onclick="document.getElementById('fBg').click()">🖼️ Свои обои из галереи</button>
       </div>
       <div class="sgrp">
         <label>Цветовая тема</label>
         <div class="t-grid">
-          <button class="btn-sec" onclick="setTheme('')">🟠 Кот</button>
-          <button class="btn-sec" onclick="setTheme('t-ocean')">🔵 Океан</button>
-          <button class="btn-sec" onclick="setTheme('t-forest')">🟢 Лес</button>
-          <button class="btn-sec" onclick="setTheme('t-berry')">🟣 Ягода</button>
-          <button class="btn-sec" onclick="setTheme('t-cyber')">🔴 Кибер</button>
-          <button class="btn-sec" onclick="setTheme('t-gold')">🟡 Золото</button>
-          <button class="btn-sec" onclick="setTheme('t-cherry')">🌸 Вишня</button>
-          <button class="btn-sec" onclick="setTheme('t-graphite')">⚪ Графит</button>
+          <button type="button" class="btn-sec" onclick="setTheme('')">🟠 Кот</button>
+          <button type="button" class="btn-sec" onclick="setTheme('t-ocean')">🔵 Океан</button>
+          <button type="button" class="btn-sec" onclick="setTheme('t-forest')">🟢 Лес</button>
+          <button type="button" class="btn-sec" onclick="setTheme('t-berry')">🟣 Ягода</button>
+          <button type="button" class="btn-sec" onclick="setTheme('t-cyber')">🔴 Кибер</button>
+          <button type="button" class="btn-sec" onclick="setTheme('t-gold')">🟡 Золото</button>
+          <button type="button" class="btn-sec" onclick="setTheme('t-cherry')">🌸 Вишня</button>
+          <button type="button" class="btn-sec" onclick="setTheme('t-graphite')">⚪ Графит</button>
         </div>
       </div>
       <div class="sgrp">
         <label>Размер текста</label>
         <div class="f-grid">
-          <button id="f13" class="fbtn" onclick="setFs('13px')">Мелкий</button>
-          <button id="f15" class="fbtn act" onclick="setFs('15px')">Обычный</button>
-          <button id="f18" class="fbtn" onclick="setFs('18px')">Крупный</button>
+          <button type="button" id="f13" class="fbtn" onclick="setFs('13px')">Мелкий</button>
+          <button type="button" id="f15" class="fbtn act" onclick="setFs('15px')">Обычный</button>
+          <button type="button" id="f18" class="fbtn" onclick="setFs('18px')">Крупный</button>
         </div>
       </div>
       <div class="sgrp">
         <label>Звук и уведомления</label>
         <div style="display:flex;flex-direction:column;gap:7px">
-          <button id="bNot" class="btn-sec" onclick="reqNotif()">🔔 Включить уведомления</button>
-          <button id="bSnd" class="btn-sec" onclick="togSnd()">🔊 Звук: ВКЛ</button>
+          <button type="button" id="bNot" class="btn-sec" onclick="reqNotif()">🔔 Включить уведомления</button>
+          <button type="button" id="bSnd" class="btn-sec" onclick="togSnd()">🔊 Звук: ВКЛ</button>
         </div>
       </div>
-      <button class="out-btn" onclick="doLogout()">🚪 Выйти из аккаунта</button>
+      <button type="button" class="out-btn" onclick="doLogout()">🚪 Выйти из аккаунта</button>
     </div>
   </div>
 
@@ -197,7 +201,7 @@
     </div>
     <div id="cAct" class="hid" style="display:flex;flex-direction:column;height:100%">
       <div class="chat-hd">
-        <button class="back" onclick="closeChat()">←</button>
+        <button type="button" class="back" onclick="closeChat()">←</button>
         <div class="peer-btn" onclick="openProf(peer)">
           <div class="ava-w"><div id="pAva" class="ava">🐱</div><div id="pDot" class="dot"></div></div>
           <div><div id="pNm" style="font-weight:700">Друг</div><div id="pSt" class="u-sub">Не в сети</div></div>
@@ -206,9 +210,9 @@
       <div id="mList" class="msgs"></div>
       <div class="bar">
         <input type="file" id="fImg" accept="image/*" class="hid" onchange="startCrop(event,'chat')">
-        <button class="ibtn" onclick="document.getElementById('fImg').click()">🖼️</button>
+        <button type="button" class="ibtn" onclick="document.getElementById('fImg').click()">🖼️</button>
         <input type="text" id="mIn" placeholder="Сообщение..." oninput="onTyp()" onkeydown="if(event.key==='Enter')sendMsg()">
-        <button class="sbtn" onclick="sendMsg()">➤</button>
+        <button type="button" class="sbtn" onclick="sendMsg()">➤</button>
       </div>
     </div>
   </div>
@@ -216,7 +220,7 @@
 
 <div id="pMod" class="modal hid" onclick="if(event.target===this)this.classList.add('hid')">
   <div class="mcard">
-    <button class="mclose" onclick="document.getElementById('pMod').classList.add('hid')">✕</button>
+    <button type="button" class="mclose" onclick="document.getElementById('pMod').classList.add('hid')">✕</button>
     <div id="prAva" class="big-ava">🐱</div>
     <h2 id="prNm" style="font-size:21px">user</h2>
     <div id="prSt" class="u-sub" style="margin-top:3px">В сети</div>
@@ -224,18 +228,18 @@
       <div class="st"><div id="prJoin" style="font-weight:700;font-size:13px">-</div><div style="font-size:11px;color:var(--mut)">Присоединился</div></div>
       <div class="st"><div id="prCnt" style="font-weight:700;font-size:13px">0</div><div style="font-size:11px;color:var(--mut)">Сообщений</div></div>
     </div>
-    <button id="prBtn" class="btn">💬 Написать</button>
+    <button type="button" id="prBtn" class="btn">💬 Написать</button>
   </div>
 </div>
 
 <div id="cMod" class="modal hid">
   <div class="mcard">
-    <button class="mclose" onclick="document.getElementById('cMod').classList.add('hid')">✕</button>
+    <button type="button" class="mclose" onclick="document.getElementById('cMod').classList.add('hid')">✕</button>
     <h3 id="cTit" style="font-size:17px">Настройте захват фото</h3>
     <div style="font-size:12px;color:var(--mut)">Двигайте фото пальцем или мышкой</div>
     <canvas id="cropC" width="250" height="250"></canvas>
     <div class="zrow"><span>➖</span><input type="range" id="cZoom" min="0.4" max="3" step="0.02" value="1" oninput="updZoom(this.value)"><span>➕</span></div>
-    <button class="btn" onclick="doneCrop()">✅ Готово</button>
+    <button type="button" class="btn" onclick="doneCrop()">✅ Готово</button>
   </div>
 </div>
 
@@ -255,11 +259,11 @@ const GRADS = [
 ];
 const IMG_TAG = "__IMG__:";
 
-let mode='login', me=null, users=[], chatPeers=new Set(), peer=null, timer=null, lastGId=0, lastCnt=0, typT=null, isTyp=false, snd=localStorage.getItem('k_snd')!=='off';
+let mode='login', me=null, users=[], chatPeers=new Set(), peer=null, timer=null, lastGId=0, lastCnt=0, typT=null, isTyp=false, snd=localStorage.getItem('kotsms_sound')!=='off';
 
-const sTh=localStorage.getItem('k_th')||''; if(sTh) document.body.className=sTh;
-const sFs=localStorage.getItem('k_fs')||'15px'; document.documentElement.style.setProperty('--fs',sFs);
-const sBg=localStorage.getItem('k_bg')||GRADS[0]; document.documentElement.style.setProperty('--wall',sBg);
+const sTh=localStorage.getItem('kotsms_theme')||''; if(sTh) document.body.className=sTh;
+const sFs=localStorage.getItem('kotsms_font')||'15px'; document.documentElement.style.setProperty('--fs',sFs);
+const sBg=localStorage.getItem('kotsms_chat_bg')||GRADS[0]; document.documentElement.style.setProperty('--wall',sBg);
 
 function hdr(ex={}){ const h={'apikey':KEY_SB,'Content-Type':'application/json',...ex}; if(KEY_SB.startsWith('eyJ'))h['Authorization']='Bearer '+KEY_SB; return h; }
 async function sbGet(t,q){ try{ const r=await fetch(URL_SB+t+'?'+q,{headers:hdr()}); return r.ok?{d:await r.json()}:{e:await r.text()}; }catch(e){return{e:e.message};} }
@@ -277,7 +281,6 @@ function getSt(u,viewer){
   return {on,typ,txt:typ?'Печатает...':(on?'В сети':'Не в сети'),jn};
 }
 
-// КАДРИРОВАНИЕ ФОТО
 let cr={m:'ava',img:null,s:1,x:0,y:0,drag:false,sx:0,sy:0};
 function startCrop(ev,m){
   const f=ev.target.files[0]; ev.target.value=''; if(!f)return;
@@ -334,7 +337,6 @@ async function doneCrop(){
   else if(m==='chat'&&peer&&me){ await sbAdd('kotsms_msgs',{chat_id:cid(me.login,peer),sender:me.login,text:IMG_TAG+url,time:Date.now()}); await loadMsgs(true); }
 }
 
-// АВТОРИЗАЦИЯ
 function setMode(m){
   mode=m; document.getElementById('tLog').classList.toggle('act',m==='login'); document.getElementById('tReg').classList.toggle('act',m==='reg');
   document.getElementById('bSub').textContent=m==='login'?'Войти в kotSMS':'Зарегистрироваться'; showErr('');
@@ -362,7 +364,7 @@ async function doAuth(){
 
 function enterApp(u){
   u.joined=getSt(u,u.login).jn||Date.now(); me=u;
-  localStorage.setItem('k_u',u.login); localStorage.setItem('k_p',u.pass);
+  localStorage.setItem('kotsms_user',u.login); localStorage.setItem('kotsms_pass',u.pass);
   document.getElementById('authS').classList.add('hid'); document.getElementById('appS').classList.remove('hid');
   setAvaEl(document.getElementById('myAva'),u.avatar); document.getElementById('myNm').textContent=u.login;
   drawAvas(); drawBgs(); sync(true);
@@ -371,12 +373,11 @@ function enterApp(u){
 
 async function doLogout(){
   if(me) await sbUpd('kotsms_users',`login=eq.${me.login}`,{status:`0||${me.joined}`});
-  localStorage.removeItem('k_u'); localStorage.removeItem('k_p'); me=null; peer=null; chatPeers.clear();
+  localStorage.removeItem('kotsms_user'); localStorage.removeItem('kotsms_pass'); me=null; peer=null; chatPeers.clear();
   if(timer) clearInterval(timer);
   document.getElementById('appS').classList.add('hid'); document.getElementById('authS').classList.remove('hid');
 }
 
-// СИНХРОНИЗАЦИЯ, ЧАТЫ И ПОИСК
 function setTab(t){
   ['Chats','Search','Set'].forEach(x=>{
     document.getElementById('n'+x).classList.toggle('act',x.toLowerCase()===t);
@@ -420,7 +421,7 @@ function drawSearch(){
   list.forEach(u=>{
     const st=getSt(u,me.login), d=document.createElement('div');
     d.className='u-item';
-    d.innerHTML=`${avaHtml(u.avatar,st.on)}<div class="u-inf"><div class="u-nm">${u.login}</div><div class="u-sub ${st.typ?'typ':(st.on?'on':'')}">${st.txt}</div></div><button class="p-tag" onclick="event.stopPropagation();openProf('${u.login}')">Профиль</button>`;
+    d.innerHTML=`${avaHtml(u.avatar,st.on)}<div class="u-inf"><div class="u-nm">${u.login}</div><div class="u-sub ${st.typ?'typ':(st.on?'on':'')}">${st.txt}</div></div><button type="button" class="p-tag" onclick="event.stopPropagation();openProf('${u.login}')">Профиль</button>`;
     d.onclick=()=>openChat(u.login);
     box.appendChild(d);
   });
@@ -442,7 +443,6 @@ function drawChats(){
   });
 }
 
-// ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ
 async function openProf(lg){
   const u=lg===me.login?me:users.find(x=>x.login===lg); if(!u)return;
   const st=getSt(u,me.login);
@@ -467,7 +467,6 @@ async function openProf(lg){
   document.getElementById('pMod').classList.remove('hid');
 }
 
-// ЧАТ И СООБЩЕНИЯ
 const cid=(a,b)=>[a,b].sort().join('__');
 async function openChat(lg){
   peer=lg; chatPeers.add(lg); lastCnt=0;
@@ -518,7 +517,6 @@ async function sendMsg(){
   await loadMsgs(true);
 }
 
-// НАСТРОЙКИ И УВЕДОМЛЕНИЯ
 function drawAvas(){
   const b=document.getElementById('avPick'); b.innerHTML='';
   AVAS.forEach(a=>{
@@ -528,25 +526,25 @@ function drawAvas(){
   });
 }
 function drawBgs(){
-  const b=document.getElementById('bgPick'), cur=localStorage.getItem('k_bg')||GRADS[0]; b.innerHTML='';
+  const b=document.getElementById('bgPick'), cur=localStorage.getItem('kotsms_chat_bg')||GRADS[0]; b.innerHTML='';
   GRADS.forEach(g=>{ const d=document.createElement('div'); d.className='sw'+(cur===g?' sel':''); d.style.background=g; d.onclick=()=>setBg(g); b.appendChild(d); });
 }
-function setBg(v){ document.documentElement.style.setProperty('--wall',v); localStorage.setItem('k_bg',v); drawBgs(); }
-function setTheme(t){ document.body.className=t; localStorage.setItem('k_th',t); }
-function setFs(s){ document.documentElement.style.setProperty('--fs',s); localStorage.setItem('k_fs',s); ['13px','15px','18px'].forEach(x=>document.getElementById('f'+parseInt(x)).classList.toggle('act',x===s)); }
-function togSnd(){ snd=!snd; localStorage.setItem('k_snd',snd?'on':'off'); document.getElementById('bSnd').textContent=snd?'🔊 Звук: ВКЛ':'🔇 Звук: ВЫКЛ'; }
+function setBg(v){ document.documentElement.style.setProperty('--wall',v); localStorage.setItem('kotsms_chat_bg',v); drawBgs(); }
+function setTheme(t){ document.body.className=t; localStorage.setItem('kotsms_theme',t); }
+function setFs(s){ document.documentElement.style.setProperty('--fs',s); localStorage.setItem('kotsms_font',s); ['13px','15px','18px'].forEach(x=>document.getElementById('f'+parseInt(x)).classList.toggle('act',x===s)); }
+function togSnd(){ snd=!snd; localStorage.setItem('kotsms_sound',snd?'on':'off'); document.getElementById('bSnd').textContent=snd?'🔊 Звук: ВКЛ':'🔇 Звук: ВЫКЛ'; }
 async function reqNotif(){ if('Notification' in window){ const p=await Notification.requestPermission(); if(p==='granted')document.getElementById('bNot').textContent='✅ Уведомления включены'; } }
 function alertMsg(s,t){
   if(snd){ try{ const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(550,c.currentTime);o.frequency.exponentialRampToValueAtTime(800,c.currentTime+.09);g.gain.setValueAtTime(.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.1);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.11);}catch(e){} }
   if('Notification' in window&&Notification.permission==='granted'&&(document.hidden||peer!==s)) new Notification(`kotSMS • ${s}`,{body:t.startsWith(IMG_TAG)?'📷 Картинка':t});
 }
 
-window.onload=()=>{
+window.addEventListener('DOMContentLoaded',()=>{
   setFs(sFs); if(!snd) document.getElementById('bSnd').textContent='🔇 Звук: ВЫКЛ';
   if('Notification' in window&&Notification.permission==='granted') document.getElementById('bNot').textContent='✅ Уведомления включены';
-  const u=localStorage.getItem('k_u'), p=localStorage.getItem('k_p');
+  const u=localStorage.getItem('kotsms_user'), p=localStorage.getItem('kotsms_pass');
   if(u&&p) sbGet('kotsms_users',`login=eq.${u}`).then(r=>{ if(r.d&&r.d[0]&&r.d[0].pass===p) enterApp(r.d[0]); });
-};
+});
 </script>
 </body>
 </html>
