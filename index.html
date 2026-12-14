@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>kotSMS — Уютный мессенджер</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #181b24;
+    --panel-light: #222634;
+    --accent: #ff8c42;
+    --accent-hover: #ff771f;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --msg-out: #ff8c42;
+    --msg-in: #262b38;
+    --border: rgba(255,255,255,0.08);
+  }
+  body.theme-ocean {
+    --bg: #0b131e; --panel: #111d2e; --panel-light: #192940;
+    --accent: #38bdf8; --accent-hover: #0ea5e9; --msg-out: #0284c7; --msg-in: #1e2f47;
+  }
+  body.theme-forest {
+    --bg: #0d1612; --panel: #14221c; --panel-light: #1d3028;
+    --accent: #34d399; --accent-hover: #10b981; --msg-out: #059669; --msg-in: #22382f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--text); height: 100vh; display: flex; justify-content: center; overflow: hidden; }
+
+  .auth-screen {
+    width: 100%; max-width: 400px; margin: auto; padding: 28px;
+    background: var(--panel); border-radius: 24px; border: 1px solid var(--border);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5); text-align: center;
+  }
+  .logo { font-size: 32px; font-weight: 800; margin-bottom: 6px; color: var(--accent); display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+  .tabs { display: flex; background: var(--bg); border-radius: 14px; padding: 4px; margin-bottom: 18px; }
+  .tab { flex: 1; padding: 10px; border: none; background: transparent; color: var(--muted); font-weight: 600; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+  .tab.active { background: var(--panel-light); color: var(--text); }
+  input {
+    width: 100%; padding: 13px 15px; margin-bottom: 12px; border-radius: 14px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+  .btn-primary {
+    width: 100%; padding: 14px; border: none; border-radius: 14px;
+    background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.15s;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .error-msg { color: #f87171; font-size: 13px; margin-top: 10px; min-height: 18px; }
+
+  .app-container {
+    width: 100%; max-width: 1000px; height: 100vh; display: flex;
+    background: var(--panel); border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+  }
+  .sidebar {
+    width: 320px; border-right: 1px solid var(--border); display: flex; flex-direction: column; background: var(--panel);
+  }
+  .sidebar-header {
+    padding: 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;
+  }
+  .user-badge { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%; background: var(--panel-light);
+    display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+  }
+  .nav-tabs { display: flex; border-bottom: 1px solid var(--border); }
+  .nav-btn {
+    flex: 1; padding: 12px 6px; background: none; border: none; color: var(--muted);
+    font-weight: 600; font-size: 13px; cursor: pointer; border-bottom: 2px solid transparent;
+  }
+  .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .list-area { flex: 1; overflow-y: auto; padding: 10px; }
+  .user-item {
+    display: flex; align-items: center; gap: 12px; padding: 11px; border-radius: 14px;
+    cursor: pointer; transition: 0.15s; margin-bottom: 4px;
+  }
+  .user-item:hover, .user-item.active { background: var(--panel-light); }
+  .user-info { flex: 1; overflow: hidden; }
+  .user-name { font-weight: 600; font-size: 15px; }
+  .user-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .chat-area { flex: 1; display: flex; flex-direction: column; background: var(--bg); }
+  .chat-header {
+    padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px; min-height: 69px;
+  }
+  .back-btn { display: none; background: none; border: none; color: var(--text); font-size: 22px; cursor: pointer; }
+  .messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .msg {
+    max-width: 72%; padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.4; word-wrap: break-word; position: relative;
+  }
+  .msg.out { align-self: flex-end; background: var(--msg-out); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.in { align-self: flex-start; background: var(--msg-in); color: var(--text); border-bottom-left-radius: 4px; }
+  .msg-time { font-size: 10px; opacity: 0.72; text-align: right; margin-top: 4px; }
+
+  .chat-input-bar {
+    padding: 14px; background: var(--panel); border-top: 1px solid var(--border); display: flex; gap: 10px;
+  }
+  .chat-input-bar input { margin-bottom: 0; }
+  .send-btn {
+    padding: 0 20px; border: none; border-radius: 14px; background: var(--accent);
+    color: #fff; font-weight: 700; cursor: pointer; font-size: 16px;
+  }
+
+  .settings-box { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+  .setting-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .avatar-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+  .av-opt {
+    width: 42px; height: 42px; border-radius: 12px; background: var(--panel-light);
+    border: 2px solid transparent; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .av-opt.selected { border-color: var(--accent); }
+  .theme-picker { display: flex; gap: 8px; }
+  .theme-btn {
+    flex: 1; padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--panel-light); color: var(--text); cursor: pointer; font-size: 13px;
+  }
+  .btn-logout {
+    margin-top: 10px; padding: 12px; border-radius: 14px; border: 1px solid rgba(248, 113, 113, 0.4);
+    background: rgba(248, 113, 113, 0.12); color: #f87171; font-weight: 700; cursor: pointer;
+  }
+
+  .empty-state { margin: auto; text-align: center; color: var(--muted); padding: 20px; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 700px) {
+    .sidebar { width: 100%; }
+    .chat-area { display: none; width: 100%; }
+    .app-container.chat-open .sidebar { display: none; }
+    .app-container.chat-open .chat-area { display: flex; }
+    .back-btn { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<div id="authScreen" class="auth-screen">
+  <div class="logo">🐱 kotSMS</div>
+  <div class="subtitle">Быстрый и уютный мессенджер для друзей</div>
+
+  <div class="tabs">
+    <button id="tabLogin" class="tab active" onclick="switchAuthMode('login')">Войти</button>
+    <button id="tabRegister" class="tab" onclick="switchAuthMode('register')">Создать аккаунт</button>
+  </div>
+
+  <input type="text" id="authLogin" placeholder="Логин (на английском)" autocomplete="off">
+  <input type="password" id="authPass" placeholder="Пароль">
+  <input type="text" id="authStatus" class="hidden" placeholder="Статус (например: Люблю котиков 🐾)" value="В сети 🐱">
+
+  <button id="authSubmit" class="btn-primary" onclick="handleAuth()">Войти в kotSMS</button>
+  <div id="authError" class="error-msg"></div>
+</div>
+
+<div id="appScreen" class="app-container hidden">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="user-badge">
+        <div id="myAvatar" class="avatar">🐱</div>
+        <div>
+          <div id="myLogin" style="font-size: 15px;">user</div>
+          <div id="myStatusText" style="font-size: 11px; color: var(--muted);">В сети</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button id="navChats" class="nav-btn active" onclick="switchSideTab('chats')">💬 Чаты</button>
+      <button id="navSearch" class="nav-btn" onclick="switchSideTab('search')">🔍 Поиск</button>
+      <button id="navSettings" class="nav-btn" onclick="switchSideTab('settings')">⚙️ Настройки</button>
+    </div>
+
+    <div id="paneChats" class="list-area"></div>
+
+    <div id="paneSearch" class="list-area hidden">
+      <input type="text" id="searchInput" placeholder="Введите логин друга..." oninput="renderSearch()">
+      <div id="searchResults"></div>
+    </div>
+
+    <div id="paneSettings" class="settings-box hidden">
+      <div class="setting-group">
+        <label>Выберите аватарку</label>
+        <div class="avatar-picker" id="avatarPicker"></div>
+      </div>
+
+      <div class="setting-group">
+        <label>Ваш статус</label>
+        <input type="text" id="settingStatusInput" placeholder="Ваш статус...">
+        <button class="btn-primary" style="padding: 10px; font-size: 14px;" onclick="saveSettings()">Сохранить профиль</button>
+      </div>
+
+      <div class="setting-group">
+        <label>Тема оформления</label>
+        <div class="theme-picker">
+          <button class="theme-btn" onclick="setTheme('')">🟠 Кот</button>
+          <button class="theme-btn" onclick="setTheme('theme-ocean')">🔵 Океан</button>
+          <button class="theme-btn" onclick="setTheme('theme-forest')">🟢 Лес</button>
+        </div>
+      </div>
+
+      <button class="btn-logout" onclick="logout()">🚪 Выйти из аккаунта</button>
+    </div>
+  </div>
+
+  <div class="chat-area">
+    <div id="chatEmpty" class="empty-state">
+      <div style="font-size: 48px; margin-bottom: 10px;">🐾</div>
+      <h3>Выберите чат или найдите друга</h3>
+      <p style="font-size: 14px; margin-top: 6px;">Перейдите во вкладку «🔍 Поиск», чтобы найти пользователей по логину</p>
+    </div>
+
+    <div id="chatActive" class="hidden" style="display: flex; flex-direction: column; height: 100%;">
+      <div class="chat-header">
+        <button class="back-btn" onclick="closeMobileChat()">←</button>
+        <div id="peerAvatar" class="avatar">🐱</div>
+        <div>
+          <div id="peerName" style="font-weight: 700;">Друг</div>
+          <div id="peerStatus" style="font-size: 12px; color: var(--muted);">Статус</div>
+        </div>
+      </div>
+
+      <div id="messagesList" class="messages"></div>
+
+      <div class="chat-input-bar">
+        <input type="text" id="msgInput" placeholder="Напишите сообщение..." onkeydown="if(event.key==='Enter') sendMessage()">
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://supabase.co";
+const SUPABASE_KEY = "sb_publishable_0ROGmIIc74J6C16MHSHCCA_vY_YyUVJ";
+
+const AVATARS = ['🐱', '🦊', '🐰', '🐼', '🐨', '🐯', '🐸', '🦁', '🐶', '👾'];
+let authMode = 'login';
+let currentUser = null;
+let allUsers = [];
+let activePeer = null;
+let pollInterval = null;
+let lastMsgCount = 0;
+
+const savedTheme = localStorage.getItem('kotsms_theme') || '';
+if (savedTheme) document.body.className = savedTheme;
+
+function sbHeaders(extra = {}) {
+  const h = {
+    'apikey': SUPABASE_KEY,
+    'Content-Type': 'application/json',
+    ...extra
+  };
+  if (SUPABASE_KEY.startsWith('eyJ')) {
+    h['Authorization'] = 'Bearer ' + SUPABASE_KEY;
+  }
+  return h;
+}
+
+async function sbSelect(table, query = '') {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+      headers: sbHeaders()
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
+  }
+}
+
+async function sbInsert(table, row) {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+      method: 'POST',
+      headers: sbHeaders({ 'Prefer': 'return=representation' }),
+      body: JSON.stringify(row)
+    });
+    return res.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function sbUpdate(table, matchQuery, data) {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${matchQuery}`, {
+      method: 'PATCH',
+      headers: sbHeaders(),
+      body: JSON.stringify(data)
+    });
+    return res.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  renderAvatarPicker();
+  const savedLogin = localStorage.getItem('kotsms_user');
+  const savedPass = localStorage.getItem('kotsms_pass');
+  if (savedLogin && savedPass) {
+    const rows = await sbSelect('kotsms_users', `login=eq.${savedLogin}`);
+    if (rows && rows.length > 0 && rows[0].pass === savedPass) {
+      loginSuccess(rows[0]);
+    }
+  }
+});
+
+function playPopSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.09);
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.11);
+  } catch (e) {}
+}
+
+function switchAuthMode(mode) {
+  authMode = mode;
+  document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+  document.getElementById('authStatus').classList.toggle('hidden', mode === 'login');
+  document.getElementById('authSubmit').textContent = mode === 'login' ? 'Войти в kotSMS' : 'Зарегистрироваться';
+  document.getElementById('authError').textContent = '';
+}
+
+async function handleAuth() {
+  const errEl = document.getElementById('authError');
+  const rawLogin = document.getElementById('authLogin').value.trim().toLowerCase();
+  const pass = document.getElementById('authPass').value.trim();
+  const status = document.getElementById('authStatus').value.trim() || 'В сети 🐱';
+
+  if (!/^[a-z0-9_]{3,16}$/.test(rawLogin)) {
+    errEl.textContent = "Логин: от 3 до 16 английских букв, цифр или _";
+    return;
+  }
+  if (pass.length < 3) {
+    errEl.textContent = "Пароль должен быть не короче 3 символов";
+    return;
+  }
+
+  errEl.textContent = "Подключение...";
+  const existing = await sbSelect('kotsms_users', `login=eq.${rawLogin}`);
+
+  if (!existing) {
+    errEl.textContent = "Ошибка доступа к таблице! Проверьте, что выполнили SQL-запрос в Supabase.";
+    return;
+  }
+
+  if (authMode === 'register') {
+    if (existing.length > 0) {
+      errEl.textContent = "Этот логин уже занят! Придумайте другой.";
+      return;
+    }
+    const newUser = {
+      login: rawLogin,
+      pass: pass,
+      avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)],
+      status: status
+    };
+    const ok = await sbInsert('kotsms_users', newUser);
+    if (!ok) {
+      errEl.textContent = "Не удалось создать аккаунт. Проверьте SQL-таблицы.";
+      return;
+    }
+    loginSuccess(newUser);
+  } else {
+    if (existing.length === 0 || existing[0].pass !== pass) {
+      errEl.textContent = "Неверный логин или пароль!";
+      return;
+    }
+    loginSuccess(existing[0]);
+  }
+}
+
+function loginSuccess(user) {
+  currentUser = user;
+  localStorage.setItem('kotsms_user', user.login);
+  localStorage.setItem('kotsms_pass', user.pass);
+
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+
+  updateMyProfileUI();
+  syncData();
+  if (pollInterval) clearInterval(pollInterval);
+  pollInterval = setInterval(syncData, 2000);
+}
+
+function logout() {
+  localStorage.removeItem('kotsms_user');
+  localStorage.removeItem('kotsms_pass');
+  currentUser = null;
+  activePeer = null;
+  if (pollInterval) clearInterval(pollInterval);
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+  document.getElementById('authPass').value = '';
+  document.getElementById('authError').textContent = '';
+}
+
+function updateMyProfileUI() {
+  document.getElementById('myAvatar').textContent = currentUser.avatar;
+  document.getElementById('myLogin').textContent = currentUser.login;
+  document.getElementById('myStatusText').textContent = currentUser.status;
+  document.getElementById('settingStatusInput').value = currentUser.status;
+  renderAvatarPicker();
+}
+
+function switchSideTab(tab) {
+  ['chats', 'search', 'settings'].forEach(t => {
+    document.getElementById('nav' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    document.getElementById('pane' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+  });
+  if (tab === 'search') renderSearch();
+}
+
+async function syncData() {
+  if (!currentUser) return;
+  const usersData = await sbSelect('kotsms_users', 'select=*');
+  if (usersData) {
+    allUsers = usersData;
+    renderChatsList();
+    if (!document.getElementById('paneSearch').classList.contains('hidden')) {
+      renderSearch();
+    }
+  }
+  if (activePeer) {
+    await loadMessages(false);
+  }
+}
+
+function renderSearch() {
+  const query = document.getElementById('searchInput').value.trim().toLowerCase();
+  const box = document.getElementById('searchResults');
+  box.innerHTML = '';
+
+  const list = allUsers.filter(u =>
+    u.login !== currentUser.login && (query === '' || u.login.includes(query))
+  );
+
+  if (list.length === 0) {
+    box.innerHTML = '<div style="color:var(--muted); text-align:center; padding:20px; font-size:14px;">Пользователи не найдены 😿</div>';
+    return;
+  }
+
+  list.forEach(u => {
+    const div = document.createElement('div');
+    div.className = 'user-item';
+    div.innerHTML = `
+      <div class="avatar">${u.avatar || '🐱'}</div>
+      <div class="user-info">
+        <div class="user-name">${u.login}</div>
+        <div class="user-sub">${u.status || 'В сети'}</div>
+      </div>
+      <div style="color: var(--accent); font-size: 13px; font-weight: 600;">Написать</div>
+    `;
+    div.onclick = () => openChat(u.login);
+    box.appendChild(div);
+  });
+}
+
+function renderChatsList() {
+  const box = document.getElementById('paneChats');
+  const others = allUsers.filter(u => u.login !== currentUser.login);
+  box.innerHTML = '';
+
+  if (others.length === 0) {
+    box.innerHTML = '<div style="color:var(--muted); text-align:center; padding:20px; font-size:14px;">Пока никого нет. Позовите друзей зарегистрироваться!</div>';
+    return;
+  }
+
+  others.forEach(u => {
+    const div = document.createElement('div');
+    div.className = 'user-item' + (activePeer === u.login ? ' active' : '');
+    div.innerHTML = `
+      <div class="avatar">${u.avatar || '🐱'}</div>
+      <div class="user-info">
+        <div class="user-name">${u.login}</div>
+        <div class="user-sub">${u.status || 'В сети'}</div>
+      </div>
+    `;
+    div.onclick = () => openChat(u.login);
+    box.appendChild(div);
+  });
+}
+
+function getChatId(u1, u2) {
+  return [u1, u2].sort().join('__');
+}
+
+async function openChat(peerLogin) {
+  activePeer = peerLogin;
+  lastMsgCount = 0;
+  const peer = allUsers.find(u => u.login === peerLogin) || { login: peerLogin, avatar: '🐱', status: '' };
+
+  document.getElementById('peerAvatar').textContent = peer.avatar || '🐱';
+  document.getElementById('peerName').textContent = peer.login;
+  document.getElementById('peerStatus').textContent = peer.status || 'В сети';
+
+  document.getElementById('chatEmpty').classList.add('hidden');
+  document.getElementById('chatActive').classList.remove('hidden');
+  document.getElementById('appScreen').classList.add('chat-open');
+
+  renderChatsList();
+  await loadMessages(true);
+}
+
+function closeMobileChat() {
+  document.getElementById('appScreen').classList.remove('chat-open');
+}
+
+async function loadMessages(forceScroll) {
+  if (!activePeer || !currentUser) return;
+  const chatId = getChatId(currentUser.login, activePeer);
+  const msgs = await sbSelect('kotsms_msgs', `chat_id=eq.${chatId}&order=id.asc`);
+  if (!msgs) return;
+
+  const listEl = document.getElementById('messagesList');
+  if (msgs.length === lastMsgCount && !forceScroll) return;
+
+  if (msgs.length > lastMsgCount && lastMsgCount > 0) {
+    const last = msgs[msgs.length - 1];
+    if (last.sender !== currentUser.login) playPopSound();
+  }
+  lastMsgCount = msgs.length;
+
+  listEl.innerHTML = '';
+  if (msgs.length === 0) {
+    listEl.innerHTML = '<div style="margin:auto; color:var(--muted); font-size:14px;">Напишите первое сообщение! 🐾</div>';
+    return;
+  }
+
+  msgs.forEach(m => {
+    const isOut = m.sender === currentUser.login;
+    const div = document.createElement('div');
+    div.className = 'msg ' + (isOut ? 'out' : 'in');
+    const timeStr = new Date(Number(m.time)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    div.innerHTML = `${escapeHtml(m.text)}<div class="msg-time">${timeStr}</div>`;
+    listEl.appendChild(div);
+  });
+
+  listEl.scrollTop = listEl.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if (!text || !activePeer || !currentUser) return;
+
+  input.value = '';
+  const chatId = getChatId(currentUser.login, activePeer);
+  await sbInsert('kotsms_msgs', {
+    chat_id: chatId,
+    sender: currentUser.login,
+    text: text,
+    time: Date.now()
+  });
+  await loadMessages(true);
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function renderAvatarPicker() {
+  const box = document.getElementById('avatarPicker');
+  if (!box) return;
+  box.innerHTML = '';
+  AVATARS.forEach(av => {
+    const btn = document.createElement('div');
+    btn.className = 'av-opt' + (currentUser && currentUser.avatar === av ? ' selected' : '');
+    btn.textContent = av;
+    btn.onclick = () => {
+      if (currentUser) {
+        currentUser.avatar = av;
+        renderAvatarPicker();
+      }
+    };
+    box.appendChild(btn);
+  });
+}
+
+async function saveSettings() {
+  if (!currentUser) return;
+  currentUser.status = document.getElementById('settingStatusInput').value.trim() || 'В сети 🐱';
+  await sbUpdate('kotsms_users', `login=eq.${currentUser.login}`, {
+    avatar: currentUser.avatar,
+    status: currentUser.status
+  });
+  updateMyProfileUI();
+  alert('Настройки профиля сохранены!');
+}
+
+function setTheme(themeName) {
+  document.body.className = themeName;
+  localStorage.setItem('kotsms_theme', themeName);
+}
+</script>
+</body>
+</html>
