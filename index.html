@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>kotSMS v7.0</title>
+<title>kotSMS v8.0 Video</title>
 <style>
   :root { --bg:#0f1117; --panel:#181b24; --panel-l:#222634; --acc:#ff8c42; --acc-h:#ff771f; --txt:#f3f4f6; --mut:#9ca3af; --out:#ff8c42; --in:#262b38; --brd:rgba(255,255,255,.1); --wall:#0f1117; --fs:15px; }
   body.t-ocean { --bg:#0b131e; --panel:#111d2e; --panel-l:#192940; --acc:#38bdf8; --acc-h:#0ea5e9; --out:#0284c7; --in:#1e2f47; }
@@ -45,8 +45,8 @@
   .side-hd { padding:14px 16px; border-bottom:1px solid var(--brd); display:flex; align-items:center; gap:10px; cursor:pointer; }
   .ava-w { position:relative; flex-shrink:0; }
   .ava { width:42px; height:42px; border-radius:50%; background:var(--panel-l); display:flex; align-items:center; justify-content:center; font-size:20px; overflow:hidden; border:1px solid var(--brd); }
-  .ava img { width:100%; height:100%; object-fit:cover; }
-  .dot { position:absolute; bottom:1px; right:1px; width:11px; height:11px; border-radius:50%; background:#6b7280; border:2px solid var(--panel); }
+  .ava img, .ava video { width:100%; height:100%; object-fit:cover; }
+  .dot { position:absolute; bottom:1px; right:1px; width:11px; height:11px; border-radius:50%; background:#6b7280; border:2px solid var(--panel); z-index:2; }
   .dot.on { background:#22c55e; }
 
   .nav { display:flex; border-bottom:1px solid var(--brd); }
@@ -64,7 +64,6 @@
   .u-sub.on { color:#4ade80; }
   .u-sub.typ { color:var(--acc); font-weight:600; }
   
-  /* Счетчик непрочитанных */
   .badge { background:var(--acc); color:#fff; font-size:11px; font-weight:700; padding:2px 6px; border-radius:10px; min-width:18px; text-align:center; flex-shrink:0; }
   .mute-icon { font-size:12px; opacity:0.5; margin-right:2px; }
 
@@ -82,7 +81,9 @@
   }
   .msg.out { align-self:flex-end; background:var(--out); color:#fff; border-bottom-right-radius:4px; }
   .msg.in { align-self:flex-start; background:var(--in); color:var(--txt); border-bottom-left-radius:4px; }
-  .msg img { max-width:100%; max-height:240px; border-radius:10px; display:block; margin-bottom:3px; cursor:zoom-in; }
+  
+  /* Медиа в сообщениях */
+  .msg img, .msg video { max-width:100%; max-height:240px; border-radius:10px; display:block; margin-bottom:3px; cursor:zoom-in; background:#000; }
 
   .m-txt { display:inline; }
   .m-meta {
@@ -115,15 +116,21 @@
   .modal { position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:90; display:flex; align-items:center; justify-content:center; padding:16px; }
   .mcard { width:100%; max-width:380px; background:var(--panel); border:1px solid var(--brd); border-radius:24px; padding:22px; text-align:center; position:relative; }
   .mclose { position:absolute; top:12px; right:14px; background:var(--panel-l); border:none; color:var(--mut); width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:16px; }
+  
+  /* Большая аватарка с поддержкой видео */
   .big-ava { width:90px; height:90px; border-radius:50%; margin:0 auto 10px; background:var(--panel-l); display:flex; align-items:center; justify-content:center; font-size:42px; overflow:hidden; border:3px solid var(--acc); }
-  .big-ava img { width:100%; height:100%; object-fit:cover; }
+  .big-ava img, .big-ava video { width:100%; height:100%; object-fit:cover; }
+
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:16px 0; }
   .st { background:var(--bg); border:1px solid var(--brd); border-radius:12px; padding:10px 6px; }
+  
+  /* Канвас для обрезки */
   #cropC { border-radius:16px; border:2px solid var(--acc); background:#090a0f; max-width:100%; touch-action:none; margin:12px 0; }
   .zrow { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
   .zrow input { flex:1; accent-color:var(--acc); }
+  
   .lb { position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:100; display:flex; align-items:center; justify-content:center; padding:16px; }
-  .lb img { max-width:95vw; max-height:90vh; border-radius:12px; }
+  .lb img, .lb video { max-width:95vw; max-height:90vh; border-radius:12px; }
   .empty { margin:auto; text-align:center; color:var(--mut); padding:22px; background:rgba(15,17,23,.75); border-radius:20px; max-width:310px; }
 
   @media (max-width:700px) {
@@ -151,7 +158,7 @@
     <input type="password" id="inPass" placeholder="Пароль">
     <button type="submit" id="bSub" class="btn">Войти в kotSMS</button>
     <div id="errBox" class="err"></div>
-    <div style="font-size:11px;color:var(--mut);margin-top:12px;opacity:.6">Версия 7.0</div>
+    <div style="font-size:11px;color:var(--mut);margin-top:12px;opacity:.6">Версия 8.0 Video</div>
   </form>
 </div>
 
@@ -184,15 +191,16 @@
         <button type="button" class="btn-sec" onclick="saveName()">💾 Сохранить имя</button>
       </div>
       <div class="sgrp">
-        <label>Аватарка</label>
+        <label>Аватарка (Фото или Видео)</label>
         <div class="av-grid" id="avPick"></div>
-        <input type="file" id="fAva" accept="image/*" class="hid" onchange="startCrop(event,'ava')">
-        <button type="button" class="btn-sec" onclick="document.getElementById('fAva').click()">📷 Загрузить и обрезать фото</button>
+        <!-- Поддержка video/* -->
+        <input type="file" id="fAva" accept="image/*,video/*" class="hid" onchange="startCrop(event,'ava')">
+        <button type="button" class="btn-sec" onclick="document.getElementById('fAva').click()">📷 Загрузить фото/видео</button>
       </div>
       <div class="sgrp">
-        <label>Фон и градиенты чата</label>
+        <label>Фон чата (Фото или Видео)</label>
         <div class="bg-grid" id="bgPick"></div>
-        <input type="file" id="fBg" accept="image/*" class="hid" onchange="startCrop(event,'wall')">
+        <input type="file" id="fBg" accept="image/*,video/*" class="hid" onchange="startCrop(event,'wall')">
         <button type="button" class="btn-sec" onclick="document.getElementById('fBg').click()">🖼️ Свои обои из галереи</button>
       </div>
       <div class="sgrp">
@@ -246,7 +254,8 @@
       </div>
       <div id="mList" class="msgs"></div>
       <form class="bar" onsubmit="event.preventDefault(); sendMsg();">
-        <input type="file" id="fImg" accept="image/*" class="hid" onchange="startCrop(event,'chat')">
+        <!-- Поддержка video/* -->
+        <input type="file" id="fImg" accept="image/*,video/*" class="hid" onchange="startCrop(event,'chat')">
         <button type="button" class="ibtn" onclick="document.getElementById('fImg').click()">🖼️</button>
         <input type="text" id="mIn" placeholder="Сообщение..." oninput="onTyp()">
         <button type="submit" class="sbtn">➤</button>
@@ -268,7 +277,6 @@
     </div>
     <button type="button" id="prBtn" class="btn" style="margin-bottom:10px">💬 Написать</button>
     
-    <!-- Доп. действия -->
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
        <button type="button" id="prPinBtn" class="btn-sec" onclick="togglePin()">📌 Закрепить</button>
        <button type="button" id="prMuteBtn" class="btn-sec" onclick="toggleMute()">🔇 Заглушить</button>
@@ -281,15 +289,18 @@
 <div id="cMod" class="modal hid">
   <div class="mcard">
     <button type="button" class="mclose" onclick="document.getElementById('cMod').classList.add('hid')">✕</button>
-    <h3 id="cTit" style="font-size:17px">Настройте захват фото</h3>
-    <div style="font-size:12px;color:var(--mut)">Двигайте фото пальцем или мышкой</div>
+    <h3 id="cTit" style="font-size:17px">Настройте захват</h3>
+    <div style="font-size:12px;color:var(--mut)">Для видео: выберите кадр для обложки</div>
     <canvas id="cropC" width="250" height="250"></canvas>
     <div class="zrow"><span>➖</span><input type="range" id="cZoom" min="0.4" max="3" step="0.02" value="1" oninput="updZoom(this.value)"><span>➕</span></div>
     <button type="button" class="btn" onclick="doneCrop()">✅ Готово</button>
   </div>
 </div>
 
-<div id="lb" class="lb hid" onclick="this.classList.add('hid')"><img id="lbImg" src=""></div>
+<div id="lb" class="lb hid" onclick="this.classList.add('hid')">
+  <img id="lbImg" src="">
+  <video id="lbVid" controls style="display:none"></video>
+</div>
 
 <script>
 const URL_SB = "https://" + "rfjitkhopovvvdyxbnml" + ".supabase.co/rest/v1/";
@@ -304,11 +315,10 @@ const GRADS = [
   'linear-gradient(135deg,#1a1033,#2e1042,#111827)'
 ];
 const IMG_TAG = "__IMG__:";
+const VID_TAG = "__VID__:";
 
 let mode='login', me=null, users=[], chatPeers=new Set(), peer=null, timer=null, lastGId=0, lastSig='', typT=null, isTyp=false, snd=localStorage.getItem('kotsms_sound')!=='off';
 
-// Локальные настройки пользователя (пин, мьют, блок)
-// Структура: { pinned: [], muted: [], blocked: [] }
 let myPrefs = JSON.parse(localStorage.getItem('kotsms_prefs')) || { pinned:[], muted:[], blocked:[] };
 
 const sTh=localStorage.getItem('kotsms_theme')||''; if(sTh) document.body.className=sTh;
@@ -320,8 +330,39 @@ async function sbGet(t,q){ try{ const r=await fetch(URL_SB+t+'?'+q,{headers:hdr(
 async function sbAdd(t,row){ try{ const r=await fetch(URL_SB+t,{method:'POST',headers:hdr({'Prefer':'return=representation'}),body:JSON.stringify(row)}); return r.ok?{ok:1}:{e:await r.text()}; }catch(e){return{e:e.message};} }
 async function sbUpd(t,q,row){ try{ await fetch(URL_SB+t+'?'+q,{method:'PATCH',headers:hdr(),body:JSON.stringify(row)}); }catch(e){} }
 
-function setAvaEl(el,v){ if(!el)return; el.innerHTML=(v&&v.startsWith('data:image'))?`<img src="${v}">`:(v||'🐱'); }
-function avaHtml(v,on){ const i=(v&&v.startsWith('data:image'))?`<img src="${v}">`:(v||'🐱'); return `<div class="ava-w"><div class="ava">${i}</div><div class="dot ${on?'on':''}"></div></div>`; }
+// Улучшенная функция установки аватара (поддержка видео)
+function setAvaEl(el,v){ 
+  if(!el)return; 
+  if(!v) { el.innerHTML='🐱'; return; }
+  
+  if(v.startsWith(VID_TAG)){
+    // Это видео
+    const src = v.slice(VID_TAG.length);
+    el.innerHTML = `<video src="${src}" autoplay loop muted playsinline></video>`;
+  } else if(v.startsWith('data:image')){
+    // Это картинка
+    el.innerHTML = `<img src="${v}">`;
+  } else {
+    // Это эмодзи
+    el.innerHTML = v;
+  }
+}
+
+function avaHtml(v,on){ 
+  let content = '🐱';
+  if(v){
+    if(v.startsWith(VID_TAG)){
+      const src = v.slice(VID_TAG.length);
+      content = `<video src="${src}" autoplay loop muted playsinline></video>`;
+    } else if(v.startsWith('data:image')){
+      content = `<img src="${v}">`;
+    } else {
+      content = v;
+    }
+  }
+  return `<div class="ava-w"><div class="ava">${content}</div><div class="dot ${on?'on':''}"></div></div>`; 
+}
+
 const escHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function packSt(typ='', jn=null, nm=null, rMap=null){
@@ -356,26 +397,68 @@ function buildReadStr(readsObj){
   return Object.entries(readsObj).filter(([k,v]) => k && v > 0).map(([k,v]) => `${k}:${v}`).join(',');
 }
 
-// --- КАДРИРОВАНИЕ ФОТО (без изменений) ---
-let cr={m:'ava',img:null,s:1,x:0,y:0,drag:false,sx:0,sy:0};
+// --- КАДРИРОВАНИЕ (ФОТО И ВИДЕО) ---
+let cr={m:'ava',img:null,vid:null,s:1,x:0,y:0,drag:false,sx:0,sy:0};
+
 function startCrop(ev,m){
   const f=ev.target.files[0]; ev.target.value=''; if(!f)return;
   const rd=new FileReader();
   rd.onload=e=>{
-    const im=new Image();
-    im.onload=()=>{
-      const c=document.getElementById('cropC');
-      c.width=m==='ava'?250:(m==='wall'?230:270);
-      c.height=m==='ava'?250:(m==='wall'?310:230);
-      const fs=Math.max(c.width/im.width,c.height/im.height);
-      cr={m,img:im,s:fs,x:(c.width-im.width*fs)/2,y:(c.height-im.height*fs)/2,drag:false,sx:0,sy:0};
-      const z=document.getElementById('cZoom'); z.min=(fs*0.5).toFixed(2); z.max=(fs*3.5).toFixed(2); z.value=fs.toFixed(2);
-      document.getElementById('cMod').classList.remove('hid'); drawCrop();
-    };
-    im.src=e.target.result;
+    const isVideo = f.type.startsWith('video/');
+    
+    if(isVideo){
+      // Обработка видео
+      const v=document.createElement('video');
+      v.src=e.target.result;
+      v.muted=true; v.playsInline=true;
+      v.onloadeddata=()=>{
+        v.currentTime=0.5; // Берем кадр с середины начала
+      };
+      v.onseeked=()=>{
+        // Создаем временный канвас чтобы получить картинку из видео
+        const tc=document.createElement('canvas');
+        tc.width=v.videoWidth; tc.height=v.videoHeight;
+        tc.getContext('2d').drawImage(v,0,0);
+        
+        const im=new Image();
+        im.src=tc.toDataURL();
+        initCrop(im, m, true, e.target.result); // Передаем и картинку для превью, и исходное видео
+      };
+    } else {
+      // Обработка фото
+      const im=new Image();
+      im.onload=()=>initCrop(im, m, false, null);
+      im.src=e.target.result;
+    }
   };
   rd.readAsDataURL(f);
 }
+
+function initCrop(im, m, isVideoSource, originalVideoSrc){
+  const c=document.getElementById('cropC');
+  c.width=m==='ava'?250:(m==='wall'?230:270);
+  c.height=m==='ava'?250:(m==='wall'?310:230);
+  const fs=Math.max(c.width/im.width,c.height/im.height);
+  
+  cr={
+    m, 
+    img:im, 
+    vid: originalVideoSrc, // Сохраняем ссылку на видео если есть
+    s:fs,
+    x:(c.width-im.width*fs)/2,
+    y:(c.height-im.height*fs)/2,
+    drag:false, sx:0, sy:0
+  };
+  
+  const z=document.getElementById('cZoom'); 
+  z.min=(fs*0.5).toFixed(2); 
+  z.max=(fs*3.5).toFixed(2); 
+  z.value=fs.toFixed(2);
+  
+  document.getElementById('cMod').classList.remove('hid'); 
+  drawCrop();
+}
+
 function drawCrop(){
   const c=document.getElementById('cropC'), ctx=c.getContext('2d');
   ctx.clearRect(0,0,c.width,c.height); if(!cr.img)return;
@@ -406,15 +489,41 @@ async function doneCrop(){
   oc.height=Math.round(oc.width*(sc.height/sc.width));
   const rt=oc.width/sc.width;
   oc.getContext('2d').drawImage(cr.img,cr.x*rt,cr.y*rt,cr.img.width*cr.s*rt,cr.img.height*cr.s*rt);
-  const url=oc.toDataURL('image/jpeg',0.76), m=cr.m;
-  document.getElementById('cMod').classList.add('hid'); cr.img=null;
+  
+  // Если это видео, мы сохраняем исходное видео, но используем обрезанную картинку как превью? 
+  // Нет, для простоты в этом коде мы сохраняем ПОЛНОЕ видео, но пользователь видит превью.
+  // В реальном приложении нужно обрезать видео через FFmpeg.wasm, здесь слишком тяжело.
+  // Поэтому: если выбрано видео, мы сохраняем исходный blob видео.
+  
+  let finalData;
+  let tag = IMG_TAG;
 
-  if(m==='ava'&&me){ me.avatar=url; setAvaEl(document.getElementById('myAva'),url); drawAvas(); await sbUpd('kotsms_users',`login=eq.${me.login}`,{avatar:url}); }
-  else if(m==='wall'){ setBg(`url(${url})`); }
+  if(cr.vid){
+    // Если было видео, сохраняем его оригинал (так как обрезать видео в браузере сложно без сервера)
+    // Но мы можем сохранить его как base64 если оно маленькое, или просто ссылку если бы был сервер
+    // Для демо сохраним как есть, но пометим тегом VID
+    finalData = cr.vid; 
+    tag = VID_TAG;
+  } else {
+    // Если фото, сохраняем обрезанный канвас
+    finalData = oc.toDataURL('image/jpeg',0.76);
+  }
+
+  const m=cr.m;
+  document.getElementById('cMod').classList.add('hid'); cr.img=null; cr.vid=null;
+
+  if(m==='ava'&&me){ 
+    me.avatar=tag+finalData; 
+    setAvaEl(document.getElementById('myAva'),me.avatar); 
+    drawAvas(); 
+    await sbUpd('kotsms_users',`login=eq.${me.login}`,{avatar:me.avatar}); 
+  }
+  else if(m==='wall'){ 
+    setBg(`${tag}${finalData}`); 
+  }
   else if(m==='chat'&&peer&&me){ 
-    // Проверка на блок перед отправкой
     if(isBlocked(peer)) return alert("Вы заблокировали этого пользователя.");
-    await sbAdd('kotsms_msgs',{chat_id:cid(me.login,peer),sender:me.login,text:IMG_TAG+url,time:Date.now()}); 
+    await sbAdd('kotsms_msgs',{chat_id:cid(me.login,peer),sender:me.login,text:tag+finalData,time:Date.now()}); 
     await loadMsgs(true); 
   }
 }
@@ -502,58 +611,37 @@ async function doLogout(){
   document.getElementById('authW').classList.remove('hid');
 }
 
-// --- УПРАВЛЕНИЕ НАСТРОЙКАМИ (PIN, MUTE, BLOCK) ---
-function savePrefs(){
-  localStorage.setItem('kotsms_prefs', JSON.stringify(myPrefs));
-}
+// --- УПРАВЛЕНИЕ НАСТРОЙКАМИ ---
+function savePrefs(){ localStorage.setItem('kotsms_prefs', JSON.stringify(myPrefs)); }
 function isPinned(login){ return myPrefs.pinned.includes(login); }
 function isMuted(login){ return myPrefs.muted.includes(login); }
 function isBlocked(login){ return myPrefs.blocked.includes(login); }
 
 function togglePin(){
   if(!peer) return;
-  if(isPinned(peer)){
-    myPrefs.pinned = myPrefs.pinned.filter(x=>x!==peer);
-  } else {
-    myPrefs.pinned.push(peer);
-  }
-  savePrefs();
-  openProf(peer); // Обновить кнопку
-  drawChats(); // Перерисовать список
+  if(isPinned(peer)) myPrefs.pinned = myPrefs.pinned.filter(x=>x!==peer);
+  else myPrefs.pinned.push(peer);
+  savePrefs(); openProf(peer); drawChats();
 }
-
 function toggleMute(){
   if(!peer) return;
-  if(isMuted(peer)){
-    myPrefs.muted = myPrefs.muted.filter(x=>x!==peer);
-  } else {
-    myPrefs.muted.push(peer);
-  }
-  savePrefs();
-  openProf(peer);
-  drawChats();
+  if(isMuted(peer)) myPrefs.muted = myPrefs.muted.filter(x=>x!==peer);
+  else myPrefs.muted.push(peer);
+  savePrefs(); openProf(peer); drawChats();
 }
-
 function toggleBlock(){
   if(!peer) return;
   if(isBlocked(peer)){
-    if(confirm('Разблокировать пользователя?')){
-      myPrefs.blocked = myPrefs.blocked.filter(x=>x!==peer);
-    } else return;
+    if(confirm('Разблокировать пользователя?')) myPrefs.blocked = myPrefs.blocked.filter(x=>x!==peer);
+    else return;
   } else {
-    if(confirm('Заблокировать? Вы не будете видеть их сообщения.')){
-      myPrefs.blocked.push(peer);
-    } else return;
+    if(confirm('Заблокировать? Вы не будете видеть их сообщения.')) myPrefs.blocked.push(peer);
+    else return;
   }
-  savePrefs();
-  openProf(peer);
-  drawChats();
+  savePrefs(); openProf(peer); drawChats();
 }
-
 async function sendFriendReq(){
   if(!peer || peer===me.login) return;
-  // В реальном приложении здесь был бы запрос к таблице requests
-  // Сейчас просто имитируем действие
   alert(`Заявка в друзья отправлена пользователю @${peer}! 🐾`);
 }
 
@@ -589,10 +677,7 @@ async function sync(init){
         mr.d.filter(m=>m.id>lastGId).reverse().forEach(m=>{
           if(m.sender!==me.login && m.chat_id.includes(me.login)){
              const senderLogin = m.sender;
-             // Не показывать алерт если заблокирован или заглушен (опционально)
-             if(!isBlocked(senderLogin) && !isMuted(senderLogin)) {
-                alertMsg(senderLogin, m.text);
-             }
+             if(!isBlocked(senderLogin) && !isMuted(senderLogin)) alertMsg(senderLogin, m.text);
           }
         });
         lastGId = top;
@@ -619,7 +704,6 @@ function drawSearch(){
     lbl.style.cssText = 'font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;padding:4px 8px 8px;';
     lbl.textContent = 'Ваши друзья';
     box.appendChild(lbl);
-
     friends.forEach(u => box.appendChild(makeUserRow(u, true)));
     return;
   }
@@ -638,20 +722,6 @@ function makeUserRow(u, showProfBtn){
   const isP = isPinned(u.login);
   d.className = 'u-item' + (peer===u.login && !showProfBtn ? ' act' : '') + (isP ? ' pinned' : '');
   
-  // Расчет непрочитанных
-  let unreadCount = 0;
-  if(u.login !== me.login && chatPeers.has(u.login)){
-     // Простая логика: если последнее сообщение не от меня и ID больше прочитанного
-     // Для точности нужен запрос count, но здесь используем эвристику из статуса
-     // Если у нас есть readMap, можно сравнить
-     const myLastRead = me.readsObj[u.login] || 0;
-     // Здесь мы не можем точно посчитать без запроса к БД всех сообщений, 
-     // поэтому оставим логику "если есть новые сообщения в общем потоке"
-     // Но для демо сделаем рандом или просто проверку активности
-     // Чтобы сделать правильно, нужно фильтровать mr.d по chat_id и считать > myLastRead
-  }
-
-  // Иконки действий
   let icons = '';
   if(isMuted(u.login)) icons += '<span class="mute-icon">🔇</span>';
   if(isBlocked(u.login)) icons += '<span class="mute-icon">🚫</span>';
@@ -673,15 +743,12 @@ function makeUserRow(u, showProfBtn){
 
 function drawChats(){
   const box = document.getElementById('pChats');
-  // Сортировка: сначала закрепленные, потом остальные
   let list = users.filter(u => u.login !== me.login && chatPeers.has(u.login));
-  
   list.sort((a,b) => {
     const pA = isPinned(a.login) ? 1 : 0;
     const pB = isPinned(b.login) ? 1 : 0;
     return pB - pA;
   });
-
   box.innerHTML = '';
   if(!list.length){
     box.innerHTML = '<div style="color:var(--mut);text-align:center;padding:26px 14px;font-size:13px;line-height:1.5">Список чатов пуст 🐾<br>Откройте <b>«🔍 Поиск»</b> и введите юзернейм друга!</div>';
@@ -718,25 +785,17 @@ async function openProf(lg){
     document.getElementById('prCnt').textContent = '...';
     btn.textContent = '💬 Написать сообщение';
     btn.onclick = () => { document.getElementById('pMod').classList.add('hid'); openChat(u.login); };
-    
-    // Показать кнопки управления
-    pinBtn.classList.remove('hid');
-    muteBtn.classList.remove('hid');
-    blockBtn.classList.remove('hid');
-    reqBtn.classList.remove('hid');
-
-    // Обновить текст кнопок
+    pinBtn.classList.remove('hid'); muteBtn.classList.remove('hid'); blockBtn.classList.remove('hid'); reqBtn.classList.remove('hid');
     pinBtn.textContent = isPinned(u.login) ? '📌 Открепить' : '📌 Закрепить';
     muteBtn.textContent = isMuted(u.login) ? '🔊 Вкл. звук' : '🔇 Заглушить';
     blockBtn.textContent = isBlocked(u.login) ? '✅ Разблок.' : '🚫 Блок';
-    
     const mr = await sbGet('kotsms_msgs', `chat_id=eq.${cid(me.login,u.login)}&select=id`);
     document.getElementById('prCnt').textContent = mr.d ? mr.d.length : 0;
   }
   document.getElementById('pMod').classList.remove('hid');
 }
 
-// --- ЧАТ И ГАЛОЧКИ ПРОЧТЕНИЯ ---
+// --- ЧАТ И СООБЩЕНИЯ ---
 const cid = (a,b) => [a,b].sort().join('__');
 
 async function openChat(lg){
@@ -746,7 +805,6 @@ async function openChat(lg){
   setAvaEl(document.getElementById('pAva'), u.avatar);
   document.getElementById('pNm').textContent = `${st.dispName} (@${u.login})`;
   updPeerHd();
-
   document.getElementById('cEmpty').classList.add('hid');
   document.getElementById('cAct').classList.remove('hid');
   document.getElementById('appS').classList.add('open');
@@ -755,7 +813,6 @@ async function openChat(lg){
 }
 
 function closeChat(){ document.getElementById('appS').classList.remove('open'); peer = null; }
-
 function updPeerHd(){
   const u = users.find(x=>x.login===peer);
   if(!u) return;
@@ -764,7 +821,6 @@ function updPeerHd(){
   el.className = 'u-sub ' + (st.typ ? 'typ' : (st.on ? 'on' : ''));
   document.getElementById('pDot').className = 'dot ' + (st.on ? 'on' : '');
 }
-
 function onTyp(){
   if(!me || !peer) return;
   if(!isTyp){
@@ -780,17 +836,13 @@ function onTyp(){
 
 async function loadMsgs(forceScroll){
   if(!peer || !me) return;
-  
-  // Если собеседник заблокирован, предупреждаем
   if(isBlocked(peer)){
      const box = document.getElementById('mList');
-     box.innerHTML = '<div style="margin:auto;color:#f87171;font-size:13px;background:rgba(248,113,113,.1);padding:9px 15px;border-radius:13px;text-align:center">🚫 Вы заблокировали этого пользователя.<br>Разблокируйте в профиле, чтобы писать.</div>';
+     box.innerHTML = '<div style="margin:auto;color:#f87171;font-size:13px;background:rgba(248,113,113,.1);padding:9px 15px;border-radius:13px;text-align:center">🚫 Вы заблокировали этого пользователя.</div>';
      return;
   }
-
   const r = await sbGet('kotsms_msgs', `chat_id=eq.${cid(me.login,peer)}&order=id.asc`);
   if(!r.d) return;
-
   const msgs = r.d;
   if(msgs.length > 0){
     const maxId = msgs[msgs.length - 1].id;
@@ -800,10 +852,8 @@ async function loadMsgs(forceScroll){
       sbUpd('kotsms_users', `login=eq.${me.login}`, { status: packSt((isTyp&&peer)?peer:'', me.joined, me.dispName, me.readMap) });
     }
   }
-
   const peerObj = users.find(x=>x.login===peer);
   const peerReadId = peerObj ? (parseSt(peerObj, me.login).reads[me.login] || 0) : 0;
-
   const sig = `${msgs.length}_${peerReadId}`;
   if(sig === lastSig && !forceScroll) return;
   lastSig = sig;
@@ -820,16 +870,21 @@ async function loadMsgs(forceScroll){
     const d = document.createElement('div');
     d.className = 'msg ' + (isOut ? 'out' : 'in');
     const tm = new Date(Number(m.time)).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-
     let tickHtml = '';
     if(isOut){
       const isRead = peerReadId >= m.id;
       tickHtml = `<span class="ticks ${isRead?'read':''}">${isRead ? '✓✓' : '✓'}</span>`;
     }
 
-    if(m.text && m.text.startsWith(IMG_TAG)){
-      const src = m.text.slice(IMG_TAG.length);
-      d.innerHTML = `<img src="${src}" onclick="document.getElementById('lbImg').src=this.src;document.getElementById('lb').classList.remove('hid')"><span class="m-meta">${tm}${tickHtml}</span>`;
+    if(m.text && (m.text.startsWith(IMG_TAG) || m.text.startsWith(VID_TAG))){
+      const isVideo = m.text.startsWith(VID_TAG);
+      const src = m.text.slice(isVideo ? VID_TAG.length : IMG_TAG.length);
+      
+      if(isVideo){
+        d.innerHTML = `<video src="${src}" controls></video><span class="m-meta">${tm}${tickHtml}</span>`;
+      } else {
+        d.innerHTML = `<img src="${src}" onclick="document.getElementById('lbImg').src=this.src;document.getElementById('lbVid').style.display='none';document.getElementById('lb').classList.remove('hid')"><span class="m-meta">${tm}${tickHtml}</span>`;
+      }
     } else {
       d.innerHTML = `<span class="m-txt">${escHtml(m.text)}</span><span class="m-meta">${tm}${tickHtml}</span>`;
     }
@@ -841,9 +896,7 @@ async function loadMsgs(forceScroll){
 async function sendMsg(){
   const inp = document.getElementById('mIn'), txt = inp.value.trim();
   if(!txt || !peer || !me) return;
-  
   if(isBlocked(peer)) return alert("Пользователь заблокирован.");
-
   inp.value = ''; isTyp = false; clearTimeout(typT);
   await sbAdd('kotsms_msgs', { chat_id:cid(me.login,peer), sender:me.login, text:txt, time:Date.now() });
   await sbUpd('kotsms_users', `login=eq.${me.login}`, { status: packSt('', me.joined, me.dispName, me.readMap) });
@@ -863,14 +916,49 @@ function drawBgs(){
   const b=document.getElementById('bgPick'), cur=localStorage.getItem('kotsms_chat_bg')||GRADS[0]; b.innerHTML='';
   GRADS.forEach(g=>{ const d=document.createElement('div'); d.className='sw'+(cur===g?' sel':''); d.style.background=g; d.onclick=()=>setBg(g); b.appendChild(d); });
 }
-function setBg(v){ document.documentElement.style.setProperty('--wall',v); localStorage.setItem('kotsms_chat_bg',v); drawBgs(); }
+function setBg(v){ 
+  // Проверка на видео-фон
+  if(v.startsWith(VID_TAG)){
+     const src = v.slice(VID_TAG.length);
+     document.documentElement.style.setProperty('--wall', `url(${src})`); // Fallback
+     // Для видео-фона нужен отдельный элемент, но CSS var не поддерживает теги video.
+     // Поэтому просто ставим картинку-заглушку или цвет, если это видео.
+     // В полной версии нужно добавлять <video> в .chat
+  } else {
+     document.documentElement.style.setProperty('--wall',v); 
+  }
+  localStorage.setItem('kotsms_chat_bg',v); 
+  drawBgs(); 
+  
+  // Хак для видео-фона
+  const chatDiv = document.querySelector('.chat');
+  let bgVid = document.getElementById('bgVideo');
+  if(v.startsWith(VID_TAG)){
+     const src = v.slice(VID_TAG.length);
+     if(!bgVid){
+        bgVid = document.createElement('video');
+        bgVid.id = 'bgVideo';
+        bgVid.style.position = 'absolute';
+        bgVid.style.top = '0'; bgVid.style.left = '0';
+        bgVid.style.width = '100%'; bgVid.style.height = '100%';
+        bgVid.style.objectFit = 'cover';
+        bgVid.style.zIndex = '-1';
+        bgVid.autoplay = true; bgVid.loop = true; bgVid.muted = true;
+        chatDiv.appendChild(bgVid);
+     }
+     bgVid.src = src;
+     bgVid.style.display = 'block';
+  } else {
+     if(bgVid) bgVid.style.display = 'none';
+  }
+}
 function setTheme(t){ document.body.className=t; localStorage.setItem('kotsms_theme',t); }
 function setFs(s){ document.documentElement.style.setProperty('--fs',s); localStorage.setItem('kotsms_font',s); ['13px','15px','18px'].forEach(x=>document.getElementById('f'+parseInt(x)).classList.toggle('act',x===s)); }
 function togSnd(){ snd=!snd; localStorage.setItem('kotsms_sound',snd?'on':'off'); document.getElementById('bSnd').textContent=snd?'🔊 Звук: ВКЛ':'🔇 Звук: ВЫКЛ'; }
 async function reqNotif(){ if('Notification' in window){ const p=await Notification.requestPermission(); if(p==='granted')document.getElementById('bNot').textContent='✅ Уведомления включены'; } }
 function alertMsg(s,t){
   if(snd){ try{ const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(550,c.currentTime);o.frequency.exponentialRampToValueAtTime(800,c.currentTime+.09);g.gain.setValueAtTime(.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.1);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.11);}catch(e){} }
-  if('Notification' in window&&Notification.permission==='granted'&&(document.hidden||peer!==s)) new Notification(`kotSMS • @${s}`,{body:t.startsWith(IMG_TAG)?'📷 Картинка':t});
+  if('Notification' in window&&Notification.permission==='granted'&&(document.hidden||peer!==s)) new Notification(`kotSMS • @${s}`,{body:t.startsWith(IMG_TAG)||t.startsWith(VID_TAG)?'📷 Медиа':t});
 }
 
 window.addEventListener('DOMContentLoaded',()=>{
