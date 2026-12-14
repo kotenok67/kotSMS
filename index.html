@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>kotSMS v6.0</title>
+<title>kotSMS v6.1</title>
 <style>
   :root { --bg:#0f1117; --panel:#181b24; --panel-l:#222634; --acc:#ff8c42; --acc-h:#ff771f; --txt:#f3f4f6; --mut:#9ca3af; --out:#ff8c42; --in:#262b38; --brd:rgba(255,255,255,.08); --wall:#0f1117; --fs:15px; }
   body.t-ocean { --bg:#0b131e; --panel:#111d2e; --panel-l:#192940; --acc:#38bdf8; --acc-h:#0ea5e9; --out:#0284c7; --in:#1e2f47; }
@@ -19,27 +19,25 @@
 
   .hid { display:none !important; }
 
-  /* ЭКРАН АВТОРИЗАЦИИ (ОПТИМИЗИРОВАН ДЛЯ ТЕЛЕФОНОВ) */
-  .auth-wrap { width:100%; height:100%; overflow-y:auto; display:flex; padding:16px; }
+  .auth-wrap { width:100%; height:100%; overflow-y:auto; display:flex; padding:16px; -webkit-overflow-scrolling:touch; }
   .auth { width:100%; max-width:390px; margin:auto; padding:24px; background:var(--panel); border-radius:24px; border:1px solid var(--brd); text-align:center; }
   .logo { font-size:30px; font-weight:800; color:var(--acc); margin-bottom:4px; }
   .tabs { display:flex; background:var(--bg); border-radius:12px; padding:4px; margin:16px 0; }
-  .tab { flex:1; padding:10px; border:none; background:none; color:var(--mut); font-weight:600; border-radius:9px; cursor:pointer; touch-action:manipulation; }
+  .tab { flex:1; padding:11px; border:none; background:none; color:var(--mut); font-weight:600; border-radius:9px; cursor:pointer; }
   .tab.act { background:var(--panel-l); color:var(--txt); }
   
   input[type=text], input[type=password] {
     width:100%; padding:13px 15px; margin-bottom:11px; border-radius:13px; border:1px solid var(--brd);
     background:var(--bg); color:var(--txt); font-size:16px; outline:none;
-    user-select:text; -webkit-user-select:text; touch-action:manipulation;
+    -webkit-appearance:none; appearance:none;
   }
   input:focus { border-color:var(--acc); }
   
-  .btn { width:100%; padding:14px; border:none; border-radius:13px; background:var(--acc); color:#fff; font-size:16px; font-weight:700; cursor:pointer; touch-action:manipulation; }
-  .btn:active { opacity:0.85; transform:scale(0.98); }
-  .btn-sec { width:100%; padding:10px; border-radius:11px; border:1px solid var(--brd); background:var(--panel-l); color:var(--txt); font-size:13px; font-weight:600; cursor:pointer; touch-action:manipulation; }
+  .btn { width:100%; padding:14px; border:none; border-radius:13px; background:var(--acc); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+  .btn:active { opacity:0.85; }
+  .btn-sec { width:100%; padding:11px; border-radius:11px; border:1px solid var(--brd); background:var(--panel-l); color:var(--txt); font-size:13px; font-weight:600; cursor:pointer; }
   .err { color:#fca5a5; background:rgba(239,68,68,.15); border-radius:10px; padding:9px; font-size:12px; margin-top:10px; display:none; word-break:break-word; }
 
-  /* ОСНОВНОЙ ИНТЕРФЕЙС */
   .app { width:100%; max-width:1020px; height:100%; height:100dvh; margin:0 auto; display:flex; background:var(--panel); border-left:1px solid var(--brd); border-right:1px solid var(--brd); }
   .side { width:330px; border-right:1px solid var(--brd); display:flex; flex-direction:column; background:var(--panel); height:100%; }
   .side-hd { padding:14px 16px; border-bottom:1px solid var(--brd); display:flex; align-items:center; gap:10px; cursor:pointer; }
@@ -50,7 +48,7 @@
   .dot.on { background:#22c55e; }
 
   .nav { display:flex; border-bottom:1px solid var(--brd); }
-  .nbtn { flex:1; padding:12px 4px; background:none; border:none; color:var(--mut); font-weight:600; font-size:13px; cursor:pointer; border-bottom:2px solid transparent; }
+  .nbtn { flex:1; padding:13px 4px; background:none; border:none; color:var(--mut); font-weight:600; font-size:13px; cursor:pointer; border-bottom:2px solid transparent; }
   .nbtn.act { color:var(--acc); border-bottom-color:var(--acc); }
   .pane { flex:1; overflow-y:auto; padding:10px; -webkit-overflow-scrolling:touch; }
 
@@ -63,10 +61,9 @@
   .u-sub.typ { color:var(--acc); font-weight:600; }
   .p-tag { background:var(--bg); border:1px solid var(--brd); color:var(--mut); padding:6px 10px; border-radius:9px; font-size:11px; flex-shrink:0; }
 
-  /* ЧАТ И КОМПАКТНЫЕ СООБЩЕНИЯ */
   .chat { flex:1; display:flex; flex-direction:column; background:var(--wall); background-size:cover; background-position:center; height:100%; }
   .chat-hd { padding:12px 16px; background:rgba(24,27,36,.92); border-bottom:1px solid var(--brd); display:flex; align-items:center; gap:10px; min-height:66px; }
-  .back { display:none; background:none; border:none; color:var(--txt); font-size:26px; cursor:pointer; padding:0 8px 0 0; }
+  .back { display:none; background:none; border:none; color:var(--txt); font-size:26px; cursor:pointer; padding:4px 10px 4px 0; }
   .peer-btn { display:flex; align-items:center; gap:11px; flex:1; cursor:pointer; padding:4px 8px; border-radius:12px; overflow:hidden; }
 
   .msgs { flex:1; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:6px; -webkit-overflow-scrolling:touch; }
@@ -78,14 +75,13 @@
   .msg.in { align-self:flex-start; background:var(--in); color:var(--txt); border-bottom-left-radius:4px; }
   .msg img { max-width:100%; max-height:240px; border-radius:10px; display:block; margin-bottom:2px; cursor:zoom-in; }
 
-  /* Компактное время и галочки в одной строке с концом текста */
   .m-txt { display:inline; }
   .m-meta {
     float:right; margin-left:8px; margin-top:4px; font-size:10px; opacity:0.8;
-    display:inline-flex; align-items:center; gap:3px; user-select:none; line-height:1;
+    display:inline-flex; align-items:center; gap:3px; line-height:1;
   }
   .ticks { font-size:11px; font-weight:700; letter-spacing:-1px; }
-  .ticks.read { color:#bae6fd; text-shadow:0 0 4px rgba(56,189,248,0.6); }
+  .ticks.read { color:#bae6fd; }
 
   .bar { padding:12px 14px calc(22px + env(safe-area-inset-bottom,0px)) 14px; background:rgba(24,27,36,.95); border-top:1px solid var(--brd); display:flex; gap:8px; align-items:center; }
   .bar input[type=text] { margin:0; border-radius:18px; padding:12px 15px; background:rgba(15,17,23,.9); }
@@ -133,7 +129,6 @@
 </head>
 <body>
 
-<!-- ЭКРАН ВХОДА / РЕГИСТРАЦИИ -->
 <div id="authW" class="auth-wrap">
   <div class="auth">
     <div class="logo">🐱 kotSMS</div>
@@ -147,11 +142,10 @@
     <input type="password" id="inPass" placeholder="Пароль" autocomplete="current-password">
     <button type="button" id="bSub" class="btn" onclick="doAuth()">Войти в kotSMS</button>
     <div id="errBox" class="err"></div>
-    <div style="font-size:11px;color:var(--mut);margin-top:12px;opacity:.6">Версия 6.0</div>
+    <div style="font-size:11px;color:var(--mut);margin-top:12px;opacity:.6">Версия 6.1 (Исправлен тачскрин)</div>
   </div>
 </div>
 
-<!-- ГЛАВНЫЙ ЭКРАН -->
 <div id="appS" class="app hid">
   <div class="side">
     <div class="side-hd" onclick="openProf(me.login)">
@@ -252,7 +246,6 @@
   </div>
 </div>
 
-<!-- ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ -->
 <div id="pMod" class="modal hid" onclick="if(event.target===this)this.classList.add('hid')">
   <div class="mcard">
     <button type="button" class="mclose" onclick="document.getElementById('pMod').classList.add('hid')">✕</button>
@@ -268,7 +261,6 @@
   </div>
 </div>
 
-<!-- КАДРИРОВАНИЕ ФОТО -->
 <div id="cMod" class="modal hid">
   <div class="mcard">
     <button type="button" class="mclose" onclick="document.getElementById('cMod').classList.add('hid')">✕</button>
@@ -309,9 +301,8 @@ async function sbUpd(t,q,row){ try{ await fetch(URL_SB+t+'?'+q,{method:'PATCH',h
 
 function setAvaEl(el,v){ if(!el)return; el.innerHTML=(v&&v.startsWith('data:image'))?`<img src="${v}">`:(v||'🐱'); }
 function avaHtml(v,on){ const i=(v&&v.startsWith('data:image'))?`<img src="${v}">`:(v||'🐱'); return `<div class="ava-w"><div class="ava">${i}</div><div class="dot ${on?'on':''}"></div></div>`; }
+const escHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// Формат status: "lastSeenTs|typingTo|joinedTs|displayName|readMap"
-// readMap: "peer1:maxReadMsgId,peer2:maxReadMsgId"
 function packSt(typ='', jn=null, nm=null, rMap=null){
   const J = jn || (me&&me.joined) || Date.now();
   const N = (nm !== null ? nm : (me&&me.dispName)) || (me&&me.login) || 'Пользователь';
@@ -344,7 +335,7 @@ function buildReadStr(readsObj){
   return Object.entries(readsObj).filter(([k,v]) => k && v > 0).map(([k,v]) => `${k}:${v}`).join(',');
 }
 
-// КАДРИРОВАНИЕ ФОТО
+// КАДРИРОВАНИЕ ФОТО (ТОЛЬКО ВНУТРИ CANVAS)
 let cr={m:'ava',img:null,s:1,x:0,y:0,drag:false,sx:0,sy:0};
 function startCrop(ev,m){
   const f=ev.target.files[0]; ev.target.value=''; if(!f)return;
@@ -379,12 +370,13 @@ function updZoom(v){
 }
 const cc=document.getElementById('cropC');
 const gp=e=>e.touches&&e.touches[0]?{x:e.touches[0].clientX,y:e.touches[0].clientY}:{x:e.clientX,y:e.clientY};
-cc.onmousedown=e=>{const p=gp(e);cr.drag=true;cr.sx=p.x-cr.x;cr.sy=p.y-cr.y;};
-window.onmousemove=e=>{if(!cr.drag)return;const p=gp(e);cr.x=p.x-cr.sx;cr.y=p.y-cr.sy;drawCrop();};
-window.onmouseup=()=>cr.drag=false;
-cc.ontouchstart=e=>{const p=gp(e);cr.drag=true;cr.sx=p.x-cr.x;cr.sy=p.y-cr.y;};
-window.ontouchmove=e=>{if(!cr.drag)return;const p=gp(e);cr.x=p.x-cr.sx;cr.y=p.y-cr.sy;drawCrop();};
-window.ontouchend=()=>cr.drag=false;
+cc.addEventListener('mousedown',e=>{const p=gp(e);cr.drag=true;cr.sx=p.x-cr.x;cr.sy=p.y-cr.y;});
+cc.addEventListener('mousemove',e=>{if(!cr.drag)return;const p=gp(e);cr.x=p.x-cr.sx;cr.y=p.y-cr.sy;drawCrop();});
+cc.addEventListener('mouseup',()=>cr.drag=false);
+cc.addEventListener('mouseleave',()=>cr.drag=false);
+cc.addEventListener('touchstart',e=>{e.preventDefault();const p=gp(e);cr.drag=true;cr.sx=p.x-cr.x;cr.sy=p.y-cr.y;},{passive:false});
+cc.addEventListener('touchmove',e=>{if(!cr.drag)return;e.preventDefault();const p=gp(e);cr.x=p.x-cr.sx;cr.y=p.y-cr.sy;drawCrop();},{passive:false});
+cc.addEventListener('touchend',()=>cr.drag=false);
 
 async function doneCrop(){
   if(!cr.img)return;
@@ -528,7 +520,6 @@ function drawSearch(){
   const box = document.getElementById('resSearch');
   box.innerHTML = '';
 
-  // Если строка поиска пустая — показываем только друзей (с кем уже есть диалог)
   if(q === ''){
     const friends = users.filter(u => u.login !== me.login && chatPeers.has(u.login));
     if(!friends.length){
@@ -544,7 +535,6 @@ function drawSearch(){
     return;
   }
 
-  // При вводе текста ищем строго по юзернейму
   const found = users.filter(u => u.login !== me.login && u.login.includes(q));
   if(!found.length){
     box.innerHTML = '<div style="color:var(--mut);text-align:center;padding:20px;font-size:13px">Пользователь с таким @username не найден 😿</div>';
@@ -554,7 +544,7 @@ function drawSearch(){
 }
 
 function makeUserRow(u, showProfBtn){
-  const st = getSt(u, me.login);
+  const st = parseSt(u, me.login);
   const d = document.createElement('div');
   d.className = 'u-item' + (peer===u.login && !showProfBtn ? ' act' : '');
   d.innerHTML = `
@@ -579,9 +569,6 @@ function drawChats(){
   }
   list.forEach(u => box.appendChild(makeUserRow(u, false)));
 }
-
-const getSt = (u, v) => parseSt(u, v);
-const escHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // ПРОФИЛЬ
 async function openProf(lg){
@@ -659,7 +646,6 @@ async function loadMsgs(forceScroll){
   if(!r.d) return;
 
   const msgs = r.d;
-  // Отмечаем входящие сообщения как прочитанные нами
   if(msgs.length > 0){
     const maxId = msgs[msgs.length - 1].id;
     if((me.readsObj[peer] || 0) < maxId){
@@ -669,7 +655,6 @@ async function loadMsgs(forceScroll){
     }
   }
 
-  // Узнаем, до какого ID прочитал собеседник
   const peerObj = users.find(x=>x.login===peer);
   const peerReadId = peerObj ? (parseSt(peerObj, me.login).reads[me.login] || 0) : 0;
 
