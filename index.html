@@ -2,10 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>kotSMS v6.1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>kotSMS v6.2</title>
 <style>
-  :root { --bg:#0f1117; --panel:#181b24; --panel-l:#222634; --acc:#ff8c42; --acc-h:#ff771f; --txt:#f3f4f6; --mut:#9ca3af; --out:#ff8c42; --in:#262b38; --brd:rgba(255,255,255,.08); --wall:#0f1117; --fs:15px; }
+  :root { --bg:#0f1117; --panel:#181b24; --panel-l:#222634; --acc:#ff8c42; --acc-h:#ff771f; --txt:#f3f4f6; --mut:#9ca3af; --out:#ff8c42; --in:#262b38; --brd:rgba(255,255,255,.1); --wall:#0f1117; --fs:15px; }
   body.t-ocean { --bg:#0b131e; --panel:#111d2e; --panel-l:#192940; --acc:#38bdf8; --acc-h:#0ea5e9; --out:#0284c7; --in:#1e2f47; }
   body.t-forest { --bg:#0d1612; --panel:#14221c; --panel-l:#1d3028; --acc:#34d399; --acc-h:#10b981; --out:#059669; --in:#22382f; }
   body.t-berry { --bg:#160e1c; --panel:#211529; --panel-l:#2e1e38; --acc:#e879f9; --acc-h:#d946ef; --out:#c026d3; --in:#362342; }
@@ -14,31 +14,33 @@
   body.t-cherry { --bg:#170d10; --panel:#241419; --panel-l:#331c23; --acc:#fb7185; --acc-h:#f43f5e; --out:#be123c; --in:#3b2028; }
   body.t-graphite { --bg:#121212; --panel:#1c1c1c; --panel-l:#292929; --acc:#a3e635; --acc-h:#84cc16; --out:#4d7c0f; --in:#2e2e2e; }
 
-  * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,-apple-system,sans-serif; -webkit-tap-highlight-color:transparent; }
-  html, body { width:100%; height:100%; background:var(--bg); color:var(--txt); overflow:hidden; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+  body { background:var(--bg); color:var(--txt); min-height:100vh; }
+  body.in-app { height:100dvh; overflow:hidden; }
 
   .hid { display:none !important; }
 
-  .auth-wrap { width:100%; height:100%; overflow-y:auto; display:flex; padding:16px; -webkit-overflow-scrolling:touch; }
-  .auth { width:100%; max-width:390px; margin:auto; padding:24px; background:var(--panel); border-radius:24px; border:1px solid var(--brd); text-align:center; }
+  /* ЭКРАН АВТОРИЗАЦИИ — МАКСИМАЛЬНАЯ СОВМЕСТИМОСТЬ С МОБИЛЬНЫМИ БРАУЗЕРАМИ */
+  .auth-wrap { width:100%; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .auth { width:100%; max-width:390px; padding:24px; background:var(--panel); border-radius:24px; border:1px solid var(--brd); text-align:center; }
   .logo { font-size:30px; font-weight:800; color:var(--acc); margin-bottom:4px; }
   .tabs { display:flex; background:var(--bg); border-radius:12px; padding:4px; margin:16px 0; }
-  .tab { flex:1; padding:11px; border:none; background:none; color:var(--mut); font-weight:600; border-radius:9px; cursor:pointer; }
+  .tab { flex:1; padding:12px 8px; border:none; background:transparent; color:var(--mut); font-size:15px; font-weight:600; border-radius:9px; cursor:pointer; }
   .tab.act { background:var(--panel-l); color:var(--txt); }
   
   input[type=text], input[type=password] {
-    width:100%; padding:13px 15px; margin-bottom:11px; border-radius:13px; border:1px solid var(--brd);
+    display:block; width:100%; padding:14px 15px; margin-bottom:12px; border-radius:13px; border:1px solid var(--brd);
     background:var(--bg); color:var(--txt); font-size:16px; outline:none;
-    -webkit-appearance:none; appearance:none;
   }
   input:focus { border-color:var(--acc); }
   
-  .btn { width:100%; padding:14px; border:none; border-radius:13px; background:var(--acc); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
-  .btn:active { opacity:0.85; }
-  .btn-sec { width:100%; padding:11px; border-radius:11px; border:1px solid var(--brd); background:var(--panel-l); color:var(--txt); font-size:13px; font-weight:600; cursor:pointer; }
-  .err { color:#fca5a5; background:rgba(239,68,68,.15); border-radius:10px; padding:9px; font-size:12px; margin-top:10px; display:none; word-break:break-word; }
+  .btn { display:block; width:100%; padding:15px; border:none; border-radius:13px; background:var(--acc); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+  .btn:active { opacity:0.8; }
+  .btn-sec { display:block; width:100%; padding:11px; border-radius:11px; border:1px solid var(--brd); background:var(--panel-l); color:var(--txt); font-size:13px; font-weight:600; cursor:pointer; }
+  .err { color:#fca5a5; background:rgba(239,68,68,.18); border-radius:10px; padding:10px; font-size:13px; margin-top:12px; display:none; word-break:break-word; }
 
-  .app { width:100%; max-width:1020px; height:100%; height:100dvh; margin:0 auto; display:flex; background:var(--panel); border-left:1px solid var(--brd); border-right:1px solid var(--brd); }
+  /* ОСНОВНОЙ ИНТЕРФЕЙС */
+  .app { width:100%; max-width:1020px; height:100dvh; margin:0 auto; display:flex; background:var(--panel); border-left:1px solid var(--brd); border-right:1px solid var(--brd); }
   .side { width:330px; border-right:1px solid var(--brd); display:flex; flex-direction:column; background:var(--panel); height:100%; }
   .side-hd { padding:14px 16px; border-bottom:1px solid var(--brd); display:flex; align-items:center; gap:10px; cursor:pointer; }
   .ava-w { position:relative; flex-shrink:0; }
@@ -48,42 +50,42 @@
   .dot.on { background:#22c55e; }
 
   .nav { display:flex; border-bottom:1px solid var(--brd); }
-  .nbtn { flex:1; padding:13px 4px; background:none; border:none; color:var(--mut); font-weight:600; font-size:13px; cursor:pointer; border-bottom:2px solid transparent; }
+  .nbtn { flex:1; padding:13px 4px; background:transparent; border:none; color:var(--mut); font-weight:600; font-size:13px; cursor:pointer; border-bottom:2px solid transparent; }
   .nbtn.act { color:var(--acc); border-bottom-color:var(--acc); }
   .pane { flex:1; overflow-y:auto; padding:10px; -webkit-overflow-scrolling:touch; }
 
-  .u-item { display:flex; align-items:center; gap:11px; padding:10px; border-radius:14px; cursor:pointer; margin-bottom:4px; }
+  .u-item { display:flex; align-items:center; gap:11px; padding:11px; border-radius:14px; cursor:pointer; margin-bottom:4px; }
   .u-item:hover,.u-item.act { background:var(--panel-l); }
   .u-inf { flex:1; overflow:hidden; }
   .u-nm { font-weight:600; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .u-sub { font-size:12px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .u-sub.on { color:#4ade80; }
   .u-sub.typ { color:var(--acc); font-weight:600; }
-  .p-tag { background:var(--bg); border:1px solid var(--brd); color:var(--mut); padding:6px 10px; border-radius:9px; font-size:11px; flex-shrink:0; }
+  .p-tag { background:var(--bg); border:1px solid var(--brd); color:var(--mut); padding:7px 10px; border-radius:9px; font-size:12px; flex-shrink:0; cursor:pointer; }
 
   .chat { flex:1; display:flex; flex-direction:column; background:var(--wall); background-size:cover; background-position:center; height:100%; }
-  .chat-hd { padding:12px 16px; background:rgba(24,27,36,.92); border-bottom:1px solid var(--brd); display:flex; align-items:center; gap:10px; min-height:66px; }
-  .back { display:none; background:none; border:none; color:var(--txt); font-size:26px; cursor:pointer; padding:4px 10px 4px 0; }
+  .chat-hd { padding:12px 16px; background:rgba(24,27,36,.94); border-bottom:1px solid var(--brd); display:flex; align-items:center; gap:10px; min-height:66px; }
+  .back { display:none; background:transparent; border:none; color:var(--txt); font-size:28px; cursor:pointer; padding:4px 12px 4px 0; }
   .peer-btn { display:flex; align-items:center; gap:11px; flex:1; cursor:pointer; padding:4px 8px; border-radius:12px; overflow:hidden; }
 
   .msgs { flex:1; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:6px; -webkit-overflow-scrolling:touch; }
   .msg {
-    max-width:78%; padding:7px 11px; border-radius:16px; font-size:var(--fs); line-height:1.35;
+    max-width:78%; padding:8px 12px; border-radius:16px; font-size:var(--fs); line-height:1.35;
     word-wrap:break-word; position:relative;
   }
   .msg.out { align-self:flex-end; background:var(--out); color:#fff; border-bottom-right-radius:4px; }
   .msg.in { align-self:flex-start; background:var(--in); color:var(--txt); border-bottom-left-radius:4px; }
-  .msg img { max-width:100%; max-height:240px; border-radius:10px; display:block; margin-bottom:2px; cursor:zoom-in; }
+  .msg img { max-width:100%; max-height:240px; border-radius:10px; display:block; margin-bottom:3px; cursor:zoom-in; }
 
   .m-txt { display:inline; }
   .m-meta {
-    float:right; margin-left:8px; margin-top:4px; font-size:10px; opacity:0.8;
+    float:right; margin-left:8px; margin-top:4px; font-size:10px; opacity:0.82;
     display:inline-flex; align-items:center; gap:3px; line-height:1;
   }
   .ticks { font-size:11px; font-weight:700; letter-spacing:-1px; }
   .ticks.read { color:#bae6fd; }
 
-  .bar { padding:12px 14px calc(22px + env(safe-area-inset-bottom,0px)) 14px; background:rgba(24,27,36,.95); border-top:1px solid var(--brd); display:flex; gap:8px; align-items:center; }
+  .bar { padding:12px 14px calc(24px + env(safe-area-inset-bottom,0px)) 14px; background:rgba(24,27,36,.96); border-top:1px solid var(--brd); display:flex; gap:8px; align-items:center; }
   .bar input[type=text] { margin:0; border-radius:18px; padding:12px 15px; background:rgba(15,17,23,.9); }
   .ibtn { width:44px; height:44px; border:1px solid var(--brd); border-radius:15px; background:var(--panel-l); color:var(--txt); font-size:18px; cursor:pointer; flex-shrink:0; }
   .sbtn { height:44px; padding:0 18px; border:none; border-radius:15px; background:var(--acc); color:#fff; font-weight:700; font-size:16px; cursor:pointer; flex-shrink:0; }
@@ -92,20 +94,20 @@
   .sgrp { background:rgba(255,255,255,.02); border:1px solid var(--brd); border-radius:15px; padding:11px; }
   .sgrp label { display:block; font-size:11px; font-weight:700; text-transform:uppercase; color:var(--mut); margin-bottom:8px; }
   .av-grid { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:9px; }
-  .av-o { width:36px; height:36px; border-radius:10px; background:var(--panel-l); border:2px solid transparent; font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .av-o { width:38px; height:38px; border-radius:10px; background:var(--panel-l); border:2px solid transparent; font-size:19px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
   .av-o.sel { border-color:var(--acc); }
   .t-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
   .bg-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:9px; }
-  .sw { height:40px; border-radius:10px; border:2px solid rgba(255,255,255,.12); cursor:pointer; }
+  .sw { height:42px; border-radius:10px; border:2px solid rgba(255,255,255,.12); cursor:pointer; }
   .sw.sel { border-color:var(--acc); }
   .f-grid { display:flex; gap:6px; }
-  .fbtn { flex:1; padding:8px; border-radius:9px; border:1px solid var(--brd); background:var(--panel-l); color:var(--txt); font-size:12px; cursor:pointer; }
+  .fbtn { flex:1; padding:9px; border-radius:9px; border:1px solid var(--brd); background:var(--panel-l); color:var(--txt); font-size:12px; cursor:pointer; }
   .fbtn.act { border-color:var(--acc); color:var(--acc); }
-  .out-btn { padding:13px; border-radius:13px; border:1px solid rgba(248,113,113,.4); background:rgba(248,113,113,.12); color:#f87171; font-weight:700; cursor:pointer; }
+  .out-btn { padding:13px; border-radius:13px; border:1px solid rgba(248,113,113,.4); background:rgba(248,113,113,.12); color:#f87171; font-weight:700; cursor:pointer; width:100%; }
 
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,.82); z-index:90; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:90; display:flex; align-items:center; justify-content:center; padding:16px; }
   .mcard { width:100%; max-width:380px; background:var(--panel); border:1px solid var(--brd); border-radius:24px; padding:22px; text-align:center; position:relative; }
-  .mclose { position:absolute; top:12px; right:14px; background:var(--panel-l); border:none; color:var(--mut); width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:16px; }
+  .mclose { position:absolute; top:12px; right:14px; background:var(--panel-l); border:none; color:var(--mut); width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:16px; }
   .big-ava { width:90px; height:90px; border-radius:50%; margin:0 auto 10px; background:var(--panel-l); display:flex; align-items:center; justify-content:center; font-size:42px; overflow:hidden; border:3px solid var(--acc); }
   .big-ava img { width:100%; height:100%; object-fit:cover; }
   .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:16px 0; }
@@ -113,9 +115,9 @@
   #cropC { border-radius:16px; border:2px solid var(--acc); background:#090a0f; max-width:100%; touch-action:none; margin:12px 0; }
   .zrow { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
   .zrow input { flex:1; accent-color:var(--acc); }
-  .lb { position:fixed; inset:0; background:rgba(0,0,0,.9); z-index:100; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .lb { position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:100; display:flex; align-items:center; justify-content:center; padding:16px; }
   .lb img { max-width:95vw; max-height:90vh; border-radius:12px; }
-  .empty { margin:auto; text-align:center; color:var(--mut); padding:22px; background:rgba(15,17,23,.7); border-radius:20px; max-width:310px; }
+  .empty { margin:auto; text-align:center; color:var(--mut); padding:22px; background:rgba(15,17,23,.75); border-radius:20px; max-width:310px; }
 
   @media (max-width:700px) {
     .side { width:100%; }
@@ -123,27 +125,27 @@
     .app.open .side { display:none; }
     .app.open .chat { display:flex; }
     .back { display:block; }
-    .bar { padding:12px 12px calc(30px + env(safe-area-inset-bottom,0px)) 12px; }
+    .bar { padding:12px 12px calc(32px + env(safe-area-inset-bottom,0px)) 12px; }
   }
 </style>
 </head>
 <body>
 
 <div id="authW" class="auth-wrap">
-  <div class="auth">
+  <form class="auth" onsubmit="event.preventDefault(); doAuth();">
     <div class="logo">🐱 kotSMS</div>
     <div style="color:var(--mut);font-size:13px">Уютный мессенджер для друзей</div>
     <div class="tabs">
       <button type="button" id="tLog" class="tab act" onclick="setMode('login')">Войти</button>
       <button type="button" id="tReg" class="tab" onclick="setMode('reg')">Создать аккаунт</button>
     </div>
-    <input type="text" id="inName" class="hid" placeholder="Ваше имя (например: Матвей)" autocomplete="name">
-    <input type="text" id="inLog" placeholder="Юзернейм (англ. буквы и цифры)" autocomplete="username" autocapitalize="none">
-    <input type="password" id="inPass" placeholder="Пароль" autocomplete="current-password">
-    <button type="button" id="bSub" class="btn" onclick="doAuth()">Войти в kotSMS</button>
+    <input type="text" id="inName" class="hid" placeholder="Ваше имя (например: Матвей)">
+    <input type="text" id="inLog" placeholder="Юзернейм (англ. буквы и цифры)" autocapitalize="none" autocorrect="off">
+    <input type="password" id="inPass" placeholder="Пароль">
+    <button type="submit" id="bSub" class="btn">Войти в kotSMS</button>
     <div id="errBox" class="err"></div>
-    <div style="font-size:11px;color:var(--mut);margin-top:12px;opacity:.6">Версия 6.1 (Исправлен тачскрин)</div>
-  </div>
+    <div style="font-size:11px;color:var(--mut);margin-top:12px;opacity:.6">Версия 6.2</div>
+  </form>
 </div>
 
 <div id="appS" class="app hid">
@@ -164,7 +166,7 @@
     <div id="pChats" class="pane"></div>
 
     <div id="pSearch" class="pane hid">
-      <input type="text" id="qSearch" placeholder="Введите точный @username..." oninput="drawSearch()" autocapitalize="none">
+      <input type="text" id="qSearch" placeholder="Введите точный @username..." oninput="drawSearch()" autocapitalize="none" autocorrect="off">
       <div id="resSearch"></div>
     </div>
 
@@ -236,12 +238,12 @@
         </div>
       </div>
       <div id="mList" class="msgs"></div>
-      <div class="bar">
+      <form class="bar" onsubmit="event.preventDefault(); sendMsg();">
         <input type="file" id="fImg" accept="image/*" class="hid" onchange="startCrop(event,'chat')">
         <button type="button" class="ibtn" onclick="document.getElementById('fImg').click()">🖼️</button>
-        <input type="text" id="mIn" placeholder="Сообщение..." oninput="onTyp()" onkeydown="if(event.key==='Enter')sendMsg()">
-        <button type="button" class="sbtn" onclick="sendMsg()">➤</button>
-      </div>
+        <input type="text" id="mIn" placeholder="Сообщение..." oninput="onTyp()">
+        <button type="submit" class="sbtn">➤</button>
+      </form>
     </div>
   </div>
 </div>
@@ -335,7 +337,7 @@ function buildReadStr(readsObj){
   return Object.entries(readsObj).filter(([k,v]) => k && v > 0).map(([k,v]) => `${k}:${v}`).join(',');
 }
 
-// КАДРИРОВАНИЕ ФОТО (ТОЛЬКО ВНУТРИ CANVAS)
+// КАДРИРОВАНИЕ ФОТО
 let cr={m:'ava',img:null,s:1,x:0,y:0,drag:false,sx:0,sy:0};
 function startCrop(ev,m){
   const f=ev.target.files[0]; ev.target.value=''; if(!f)return;
@@ -440,6 +442,7 @@ function enterApp(u){
   localStorage.setItem('kotsms_user', u.login);
   localStorage.setItem('kotsms_pass', u.pass);
 
+  document.body.classList.add('in-app');
   document.getElementById('authW').classList.add('hid');
   document.getElementById('appS').classList.remove('hid');
 
@@ -470,6 +473,7 @@ async function doLogout(){
   localStorage.removeItem('kotsms_user'); localStorage.removeItem('kotsms_pass');
   me=null; peer=null; chatPeers.clear();
   if(timer) clearInterval(timer);
+  document.body.classList.remove('in-app');
   document.getElementById('appS').classList.add('hid');
   document.getElementById('authW').classList.remove('hid');
 }
@@ -598,7 +602,7 @@ async function openProf(lg){
   document.getElementById('pMod').classList.remove('hid');
 }
 
-// ЧАТ, КОМПАКТНЫЕ СООБЩЕНИЯ И ГАЛОЧКИ ПРОЧТЕНИЯ
+// ЧАТ И ГАЛОЧКИ ПРОЧТЕНИЯ
 const cid = (a,b) => [a,b].sort().join('__');
 
 async function openChat(lg){
