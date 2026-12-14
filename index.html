@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>kotSMS v7.0</title>
+<title>kotSMS v6.2</title>
 <style>
   :root { --bg:#0f1117; --panel:#181b24; --panel-l:#222634; --acc:#ff8c42; --acc-h:#ff771f; --txt:#f3f4f6; --mut:#9ca3af; --out:#ff8c42; --in:#262b38; --brd:rgba(255,255,255,.1); --wall:#0f1117; --fs:15px; }
   body.t-ocean { --bg:#0b131e; --panel:#111d2e; --panel-l:#192940; --acc:#38bdf8; --acc-h:#0ea5e9; --out:#0284c7; --in:#1e2f47; }
@@ -17,8 +17,10 @@
   * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
   body { background:var(--bg); color:var(--txt); min-height:100vh; }
   body.in-app { height:100dvh; overflow:hidden; }
+
   .hid { display:none !important; }
 
+  /* ЭКРАН АВТОРИЗАЦИИ — МАКСИМАЛЬНАЯ СОВМЕСТИМОСТЬ С МОБИЛЬНЫМИ БРАУЗЕРАМИ */
   .auth-wrap { width:100%; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
   .auth { width:100%; max-width:390px; padding:24px; background:var(--panel); border-radius:24px; border:1px solid var(--brd); text-align:center; }
   .logo { font-size:30px; font-weight:800; color:var(--acc); margin-bottom:4px; }
@@ -32,13 +34,14 @@
   }
   input:focus { border-color:var(--acc); }
   
-  .btn { display:block; width:100%; padding:14px; border:none; border-radius:13px; background:var(--acc); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
-  .btn:active { opacity:0.85; }
-  .btn-sec { display:block; width:100%; padding:10px; border-radius:11px; border:1px solid var(--brd); background:var(--panel-l); color:var(--txt); font-size:13px; font-weight:600; cursor:pointer; }
+  .btn { display:block; width:100%; padding:15px; border:none; border-radius:13px; background:var(--acc); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+  .btn:active { opacity:0.8; }
+  .btn-sec { display:block; width:100%; padding:11px; border-radius:11px; border:1px solid var(--brd); background:var(--panel-l); color:var(--txt); font-size:13px; font-weight:600; cursor:pointer; }
   .err { color:#fca5a5; background:rgba(239,68,68,.18); border-radius:10px; padding:10px; font-size:13px; margin-top:12px; display:none; word-break:break-word; }
 
+  /* ОСНОВНОЙ ИНТЕРФЕЙС */
   .app { width:100%; max-width:1020px; height:100dvh; margin:0 auto; display:flex; background:var(--panel); border-left:1px solid var(--brd); border-right:1px solid var(--brd); }
-  .side { width:335px; border-right:1px solid var(--brd); display:flex; flex-direction:column; background:var(--panel); height:100%; }
+  .side { width:330px; border-right:1px solid var(--brd); display:flex; flex-direction:column; background:var(--panel); height:100%; }
   .side-hd { padding:14px 16px; border-bottom:1px solid var(--brd); display:flex; align-items:center; gap:10px; cursor:pointer; }
   .ava-w { position:relative; flex-shrink:0; }
   .ava { width:42px; height:42px; border-radius:50%; background:var(--panel-l); display:flex; align-items:center; justify-content:center; font-size:20px; overflow:hidden; border:1px solid var(--brd); }
@@ -47,22 +50,18 @@
   .dot.on { background:#22c55e; }
 
   .nav { display:flex; border-bottom:1px solid var(--brd); }
-  .nbtn { flex:1; padding:13px 4px; background:transparent; border:none; color:var(--mut); font-weight:600; font-size:13px; cursor:pointer; border-bottom:2px solid transparent; display:flex; align-items:center; justify-content:center; gap:5px; }
+  .nbtn { flex:1; padding:13px 4px; background:transparent; border:none; color:var(--mut); font-weight:600; font-size:13px; cursor:pointer; border-bottom:2px solid transparent; }
   .nbtn.act { color:var(--acc); border-bottom-color:var(--acc); }
-  .badge { background:var(--acc); color:#fff; font-size:11px; font-weight:700; padding:1px 6px; border-radius:99px; min-width:18px; text-align:center; }
-  .badge.muted { background:var(--panel-l); color:var(--mut); border:1px solid var(--brd); }
   .pane { flex:1; overflow-y:auto; padding:10px; -webkit-overflow-scrolling:touch; }
 
-  .u-item { display:flex; align-items:center; gap:11px; padding:10px; border-radius:14px; cursor:pointer; margin-bottom:4px; position:relative; }
+  .u-item { display:flex; align-items:center; gap:11px; padding:11px; border-radius:14px; cursor:pointer; margin-bottom:4px; }
   .u-item:hover,.u-item.act { background:var(--panel-l); }
-  .u-item.pinned { background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.04); }
   .u-inf { flex:1; overflow:hidden; }
-  .u-top { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:2px; }
-  .u-nm { font-weight:600; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px; }
+  .u-nm { font-weight:600; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .u-sub { font-size:12px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .u-sub.on { color:#4ade80; }
   .u-sub.typ { color:var(--acc); font-weight:600; }
-  .p-tag { background:var(--bg); border:1px solid var(--brd); color:var(--mut); padding:6px 10px; border-radius:9px; font-size:11px; flex-shrink:0; cursor:pointer; }
+  .p-tag { background:var(--bg); border:1px solid var(--brd); color:var(--mut); padding:7px 10px; border-radius:9px; font-size:12px; flex-shrink:0; cursor:pointer; }
 
   .chat { flex:1; display:flex; flex-direction:column; background:var(--wall); background-size:cover; background-position:center; height:100%; }
   .chat-hd { padding:12px 16px; background:rgba(24,27,36,.94); border-bottom:1px solid var(--brd); display:flex; align-items:center; gap:10px; min-height:66px; }
@@ -71,7 +70,7 @@
 
   .msgs { flex:1; overflow-y:auto; padding:14px 16px; display:flex; flex-direction:column; gap:6px; -webkit-overflow-scrolling:touch; }
   .msg {
-    max-width:78%; padding:7px 11px; border-radius:16px; font-size:var(--fs); line-height:1.35;
+    max-width:78%; padding:8px 12px; border-radius:16px; font-size:var(--fs); line-height:1.35;
     word-wrap:break-word; position:relative;
   }
   .msg.out { align-self:flex-end; background:var(--out); color:#fff; border-bottom-right-radius:4px; }
@@ -90,7 +89,6 @@
   .bar input[type=text] { margin:0; border-radius:18px; padding:12px 15px; background:rgba(15,17,23,.9); }
   .ibtn { width:44px; height:44px; border:1px solid var(--brd); border-radius:15px; background:var(--panel-l); color:var(--txt); font-size:18px; cursor:pointer; flex-shrink:0; }
   .sbtn { height:44px; padding:0 18px; border:none; border-radius:15px; background:var(--acc); color:#fff; font-weight:700; font-size:16px; cursor:pointer; flex-shrink:0; }
-  .blk-banner { padding:14px; background:rgba(239,68,68,.15); border-top:1px solid rgba(239,68,68,.3); color:#fca5a5; text-align:center; font-size:13px; font-weight:600; }
 
   .sbox { padding:14px; display:flex; flex-direction:column; gap:14px; overflow-y:auto; -webkit-overflow-scrolling:touch; }
   .sgrp { background:rgba(255,255,255,.02); border:1px solid var(--brd); border-radius:15px; padding:11px; }
@@ -108,17 +106,12 @@
   .out-btn { padding:13px; border-radius:13px; border:1px solid rgba(248,113,113,.4); background:rgba(248,113,113,.12); color:#f87171; font-weight:700; cursor:pointer; width:100%; }
 
   .modal { position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:90; display:flex; align-items:center; justify-content:center; padding:16px; }
-  .mcard { width:100%; max-width:390px; background:var(--panel); border:1px solid var(--brd); border-radius:24px; padding:22px; text-align:center; position:relative; }
+  .mcard { width:100%; max-width:380px; background:var(--panel); border:1px solid var(--brd); border-radius:24px; padding:22px; text-align:center; position:relative; }
   .mclose { position:absolute; top:12px; right:14px; background:var(--panel-l); border:none; color:var(--mut); width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:16px; }
-  .big-ava { width:86px; height:86px; border-radius:50%; margin:0 auto 10px; background:var(--panel-l); display:flex; align-items:center; justify-content:center; font-size:40px; overflow:hidden; border:3px solid var(--acc); }
+  .big-ava { width:90px; height:90px; border-radius:50%; margin:0 auto 10px; background:var(--panel-l); display:flex; align-items:center; justify-content:center; font-size:42px; overflow:hidden; border:3px solid var(--acc); }
   .big-ava img { width:100%; height:100%; object-fit:cover; }
-  .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0; }
-  .st { background:var(--bg); border:1px solid var(--brd); border-radius:12px; padding:9px 6px; }
-  .act-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
-  .act-btn { padding:10px 8px; border-radius:11px; border:1px solid var(--brd); background:var(--panel-l); color:var(--txt); font-size:12px; font-weight:600; cursor:pointer; }
-  .act-btn.on { border-color:var(--acc); color:var(--acc); background:rgba(255,140,66,.1); }
-  .act-btn.danger { border-color:rgba(248,113,113,.4); color:#f87171; background:rgba(248,113,113,.1); }
-
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:16px 0; }
+  .st { background:var(--bg); border:1px solid var(--brd); border-radius:12px; padding:10px 6px; }
   #cropC { border-radius:16px; border:2px solid var(--acc); background:#090a0f; max-width:100%; touch-action:none; margin:12px 0; }
   .zrow { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
   .zrow input { flex:1; accent-color:var(--acc); }
@@ -151,7 +144,7 @@
     <input type="password" id="inPass" placeholder="Пароль">
     <button type="submit" id="bSub" class="btn">Войти в kotSMS</button>
     <div id="errBox" class="err"></div>
-    <div style="font-size:11px;color:var(--mut);margin-top:12px;opacity:.6">Версия 7.0 (Друзья, Блок, Закрепы, Непрочитанные)</div>
+    <div style="font-size:11px;color:var(--mut);margin-top:12px;opacity:.6">Версия 6.2</div>
   </form>
 </div>
 
@@ -165,15 +158,15 @@
       </div>
     </div>
     <div class="nav">
-      <button type="button" id="nChats" class="nbtn act" onclick="setTab('chats')">💬 Чаты <span id="totUnr" class="badge hid">0</span></button>
-      <button type="button" id="nSearch" class="nbtn" onclick="setTab('search')">🔍 Друзья</button>
+      <button type="button" id="nChats" class="nbtn act" onclick="setTab('chats')">💬 Чаты</button>
+      <button type="button" id="nSearch" class="nbtn" onclick="setTab('search')">🔍 Поиск</button>
       <button type="button" id="nSet" class="nbtn" onclick="setTab('set')">⚙️ Настройки</button>
     </div>
 
     <div id="pChats" class="pane"></div>
 
     <div id="pSearch" class="pane hid">
-      <input type="text" id="qSearch" placeholder="Поиск людей по @username..." oninput="drawSearch()" autocapitalize="none" autocorrect="off">
+      <input type="text" id="qSearch" placeholder="Введите точный @username..." oninput="drawSearch()" autocapitalize="none" autocorrect="off">
       <div id="resSearch"></div>
     </div>
 
@@ -231,7 +224,7 @@
     <div id="cEmpty" class="empty">
       <div style="font-size:44px;margin-bottom:8px">🐾</div>
       <h3>Нет открытого чата</h3>
-      <p style="font-size:13px;margin-top:6px">Откройте <b>«🔍 Друзья»</b> и введите юзернейм человека, чтобы добавить его или написать!</p>
+      <p style="font-size:13px;margin-top:6px">Откройте <b>«🔍 Поиск»</b> и введите точный юзернейм друга, чтобы начать общение!</p>
     </div>
     <div id="cAct" class="hid" style="display:flex;flex-direction:column;height:100%">
       <div class="chat-hd">
@@ -245,8 +238,7 @@
         </div>
       </div>
       <div id="mList" class="msgs"></div>
-      <div id="blkBox" class="blk-banner hid">Чат заблокирован</div>
-      <form id="chatBar" class="bar" onsubmit="event.preventDefault(); sendMsg();">
+      <form class="bar" onsubmit="event.preventDefault(); sendMsg();">
         <input type="file" id="fImg" accept="image/*" class="hid" onchange="startCrop(event,'chat')">
         <button type="button" class="ibtn" onclick="document.getElementById('fImg').click()">🖼️</button>
         <input type="text" id="mIn" placeholder="Сообщение..." oninput="onTyp()">
@@ -256,7 +248,6 @@
   </div>
 </div>
 
-<!-- ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ С ДЕЙСТВИЯМИ -->
 <div id="pMod" class="modal hid" onclick="if(event.target===this)this.classList.add('hid')">
   <div class="mcard">
     <button type="button" class="mclose" onclick="document.getElementById('pMod').classList.add('hid')">✕</button>
@@ -267,12 +258,6 @@
     <div class="stats">
       <div class="st"><div id="prJoin" style="font-weight:700;font-size:13px">-</div><div style="font-size:11px;color:var(--mut)">Присоединился</div></div>
       <div class="st"><div id="prCnt" style="font-weight:700;font-size:13px">0</div><div style="font-size:11px;color:var(--mut)">Сообщений</div></div>
-    </div>
-    <div id="prActs" class="act-grid hid">
-      <button type="button" id="actFriend" class="act-btn" onclick="toggleRel('friends')">➕ В друзья</button>
-      <button type="button" id="actPin" class="act-btn" onclick="toggleRel('pinned')">📌 Закрепить</button>
-      <button type="button" id="actMute" class="act-btn" onclick="toggleRel('muted')">🔕 Заглушить</button>
-      <button type="button" id="actBlock" class="act-btn danger" onclick="toggleRel('blocked')">🚫 Блок</button>
     </div>
     <button type="button" id="prBtn" class="btn">💬 Написать</button>
   </div>
@@ -305,28 +290,7 @@ const GRADS = [
 ];
 const IMG_TAG = "__IMG__:";
 
-let mode='login', me=null, users=[], allMsgs=[], chatPeers=new Set(), peer=null, profTarget=null;
-let timer=null, lastGId=0, lastSig='', typT=null, isTyp=false, pendingMsgs=[];
-let snd=localStorage.getItem('kotsms_sound')!=='off';
-
-// Локальные списки: друзья, закрепленные, заглушенные
-let rels = { friends: new Set(), pinned: new Set(), muted: new Set() };
-function loadLocalRels(login){
-  try {
-    const raw = JSON.parse(localStorage.getItem('kotsms_rels_' + login) || '{}');
-    rels.friends = new Set(raw.friends || []);
-    rels.pinned = new Set(raw.pinned || []);
-    rels.muted = new Set(raw.muted || []);
-  } catch(e) {}
-}
-function saveLocalRels(){
-  if(!me) return;
-  localStorage.setItem('kotsms_rels_' + me.login, JSON.stringify({
-    friends: [...rels.friends],
-    pinned: [...rels.pinned],
-    muted: [...rels.muted]
-  }));
-}
+let mode='login', me=null, users=[], chatPeers=new Set(), peer=null, timer=null, lastGId=0, lastSig='', typT=null, isTyp=false, snd=localStorage.getItem('kotsms_sound')!=='off';
 
 const sTh=localStorage.getItem('kotsms_theme')||''; if(sTh) document.body.className=sTh;
 const sFs=localStorage.getItem('kotsms_font')||'15px'; document.documentElement.style.setProperty('--fs',sFs);
@@ -334,21 +298,19 @@ const sBg=localStorage.getItem('kotsms_chat_bg')||GRADS[0]; document.documentEle
 
 function hdr(ex={}){ const h={'apikey':KEY_SB,'Content-Type':'application/json',...ex}; if(KEY_SB.startsWith('eyJ'))h['Authorization']='Bearer '+KEY_SB; return h; }
 async function sbGet(t,q){ try{ const r=await fetch(URL_SB+t+'?'+q,{headers:hdr()}); return r.ok?{d:await r.json()}:{e:await r.text()}; }catch(e){return{e:e.message};} }
-async function sbAdd(t,row){ try{ const r=await fetch(URL_SB+t,{method:'POST',headers:hdr({'Prefer':'return=representation'}),body:JSON.stringify(row)}); return r.ok?{d:await r.json()}:{e:await r.text()}; }catch(e){return{e:e.message};} }
+async function sbAdd(t,row){ try{ const r=await fetch(URL_SB+t,{method:'POST',headers:hdr({'Prefer':'return=representation'}),body:JSON.stringify(row)}); return r.ok?{ok:1}:{e:await r.text()}; }catch(e){return{e:e.message};} }
 async function sbUpd(t,q,row){ try{ await fetch(URL_SB+t+'?'+q,{method:'PATCH',headers:hdr(),body:JSON.stringify(row)}); }catch(e){} }
 
 function setAvaEl(el,v){ if(!el)return; el.innerHTML=(v&&v.startsWith('data:image'))?`<img src="${v}">`:(v||'🐱'); }
 function avaHtml(v,on){ const i=(v&&v.startsWith('data:image'))?`<img src="${v}">`:(v||'🐱'); return `<div class="ava-w"><div class="ava">${i}</div><div class="dot ${on?'on':''}"></div></div>`; }
 const escHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// Формат status в базе: "lastSeenTs|typingTo|joinedTs|displayName|readMap|blockedCsv"
-function packSt(typ='', jn=null, nm=null, rMap=null, blkCsv=null){
+function packSt(typ='', jn=null, nm=null, rMap=null){
   const J = jn || (me&&me.joined) || Date.now();
   const N = (nm !== null ? nm : (me&&me.dispName)) || (me&&me.login) || 'Пользователь';
   const cleanN = String(N).replace(/\|/g, ' ');
   const R = rMap !== null ? rMap : ((me&&me.readMap) || '');
-  const B = blkCsv !== null ? blkCsv : ((me&&me.blockedSet) ? [...me.blockedSet].join(',') : '');
-  return `${Date.now()}|${typ}|${J}|${cleanN}|${R}|${B}`;
+  return `${Date.now()}|${typ}|${J}|${cleanN}|${R}`;
 }
 
 function parseSt(u, viewer){
@@ -365,11 +327,10 @@ function parseSt(u, viewer){
       if (k && v) reads[k] = Number(v) || 0;
     });
   }
-  const blocked = new Set((p[5] || '').split(',').filter(Boolean));
-  if (!ts || isNaN(ts)) return {on:false, typ:false, txt:'Не в сети', jn, dispName, reads, readRaw, blocked};
+  if (!ts || isNaN(ts)) return {on:false, typ:false, txt:'Не в сети', jn, dispName, reads, readRaw};
   const on = (Date.now() - ts) < 13000;
   const typ = on && tTo === viewer;
-  return {on, typ, txt: typ ? 'Печатает...' : (on ? 'В сети' : 'Не в сети'), jn, dispName, reads, readRaw, blocked};
+  return {on, typ, txt: typ ? 'Печатает...' : (on ? 'В сети' : 'Не в сети'), jn, dispName, reads, readRaw};
 }
 
 function buildReadStr(readsObj){
@@ -431,7 +392,7 @@ async function doneCrop(){
 
   if(m==='ava'&&me){ me.avatar=url; setAvaEl(document.getElementById('myAva'),url); drawAvas(); await sbUpd('kotsms_users',`login=eq.${me.login}`,{avatar:url}); }
   else if(m==='wall'){ setBg(`url(${url})`); }
-  else if(m==='chat'&&peer&&me){ await sendRawMsg(IMG_TAG+url); }
+  else if(m==='chat'&&peer&&me){ await sbAdd('kotsms_msgs',{chat_id:cid(me.login,peer),sender:me.login,text:IMG_TAG+url,time:Date.now()}); await loadMsgs(true); }
 }
 
 // АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ
@@ -460,7 +421,7 @@ async function doAuth(){
   if(mode==='reg'){
     if(r.d.length>0) return showErr('Этот юзернейм уже занят!');
     const disp = nm || l;
-    const nu = { login:l, pass:p, avatar:AVAS[Math.floor(Math.random()*AVAS.length)], status:packSt('', Date.now(), disp, '', '') };
+    const nu = { login:l, pass:p, avatar:AVAS[Math.floor(Math.random()*AVAS.length)], status:packSt('', Date.now(), disp, '') };
     const ins = await sbAdd('kotsms_users', nu);
     if(ins.e) return showErr(ins.e);
     enterApp(nu);
@@ -476,10 +437,8 @@ function enterApp(u){
   u.dispName = st.dispName || u.login;
   u.readsObj = st.reads || {};
   u.readMap = buildReadStr(u.readsObj);
-  u.blockedSet = st.blocked || new Set();
   me = u;
 
-  loadLocalRels(u.login);
   localStorage.setItem('kotsms_user', u.login);
   localStorage.setItem('kotsms_pass', u.pass);
 
@@ -490,7 +449,7 @@ function enterApp(u){
   updMyHead();
   drawAvas(); drawBgs(); sync(true);
   if(timer) clearInterval(timer);
-  timer = setInterval(()=>sync(false), 1800);
+  timer = setInterval(()=>sync(false), 2000);
 }
 
 function updMyHead(){
@@ -506,27 +465,20 @@ async function saveName(){
   if(!val) return;
   me.dispName = val;
   updMyHead();
-  await pushMyStatus('');
-}
-
-function pushMyStatus(typTo){
-  if(!me) return Promise.resolve();
-  return sbUpd('kotsms_users', `login=eq.${me.login}`, {
-    status: packSt(typTo, me.joined, me.dispName, me.readMap, [...me.blockedSet].join(','))
-  });
+  await sbUpd('kotsms_users', `login=eq.${me.login}`, { status: packSt('', me.joined, me.dispName, me.readMap) });
 }
 
 async function doLogout(){
-  if(me) await sbUpd('kotsms_users', `login=eq.${me.login}`, { status: `0||${me.joined}|${me.dispName}|${me.readMap}|${[...me.blockedSet].join(',')}` });
+  if(me) await sbUpd('kotsms_users', `login=eq.${me.login}`, { status: `0||${me.joined}|${me.dispName}|${me.readMap}` });
   localStorage.removeItem('kotsms_user'); localStorage.removeItem('kotsms_pass');
-  me=null; peer=null; chatPeers.clear(); allMsgs=[];
+  me=null; peer=null; chatPeers.clear();
   if(timer) clearInterval(timer);
   document.body.classList.remove('in-app');
   document.getElementById('appS').classList.add('hid');
   document.getElementById('authW').classList.remove('hid');
 }
 
-// СИНХРОНИЗАЦИЯ, НЕПРОЧИТАННЫЕ И СПИСКИ
+// СИНХРОНИЗАЦИЯ, ДРУЗЬЯ И ПОИСК
 function setTab(t){
   ['Chats','Search','Set'].forEach(x=>{
     document.getElementById('n'+x).classList.toggle('act',x.toLowerCase()===t);
@@ -537,71 +489,34 @@ function setTab(t){
 
 async function sync(init){
   if(!me) return;
-  pushMyStatus((isTyp&&peer)?peer:'');
-
-  const [ur, mr] = await Promise.all([
-    sbGet('kotsms_users', 'select=*'),
-    sbGet('kotsms_msgs', 'select=id,chat_id,sender,text,time&order=id.asc&limit=300')
-  ]);
-
+  await sbUpd('kotsms_users', `login=eq.${me.login}`, { status: packSt((isTyp&&peer)?peer:'', me.joined, me.dispName, me.readMap) });
+  const ur = await sbGet('kotsms_users', 'select=*');
   if(ur.d) users = ur.d;
+
+  const mr = await sbGet('kotsms_msgs', 'select=id,chat_id,sender,text&order=id.desc&limit=100');
   if(mr.d){
-    allMsgs = mr.d;
     const ns = new Set();
-    allMsgs.forEach(m=>{
+    mr.d.forEach(m=>{
       const pts = String(m.chat_id||'').split('__');
       if(pts.length===2 && pts.includes(me.login)) ns.add(pts[0]===me.login ? pts[1] : pts[0]);
     });
     if(peer) ns.add(peer);
     chatPeers = ns;
 
-    if(allMsgs.length > 0){
-      const top = allMsgs[allMsgs.length - 1].id;
+    if(mr.d.length>0){
+      const top = mr.d[0].id;
       if(init) lastGId = top;
       else if(top > lastGId){
-        allMsgs.filter(m => m.id > lastGId).forEach(m=>{
-          if(m.sender !== me.login && m.chat_id.includes(me.login)){
-            // Не уведомляем, если пользователь заблокирован или заглушен
-            if(!me.blockedSet.has(m.sender) && !rels.muted.has(m.sender)){
-              alertMsg(m.sender, m.text);
-            }
-          }
+        mr.d.filter(m=>m.id>lastGId).reverse().forEach(m=>{
+          if(m.sender!==me.login && m.chat_id.includes(me.login)) alertMsg(m.sender, m.text);
         });
         lastGId = top;
       }
     }
   }
-
   drawChats();
   if(!document.getElementById('pSearch').classList.contains('hid')) drawSearch();
-  if(peer){
-    updPeerHd();
-    renderChatMessages(false);
-  }
-}
-
-function getUnreadCount(otherLogin){
-  const lastRead = me.readsObj[otherLogin] || 0;
-  const cId = cid(me.login, otherLogin);
-  let cnt = 0;
-  for(let i = 0; i < allMsgs.length; i++){
-    const m = allMsgs[i];
-    if(m.chat_id === cId && m.sender === otherLogin && m.id > lastRead) cnt++;
-  }
-  return cnt;
-}
-
-function getLastMessagePreview(otherLogin){
-  const cId = cid(me.login, otherLogin);
-  for(let i = allMsgs.length - 1; i >= 0; i--){
-    const m = allMsgs[i];
-    if(m.chat_id === cId){
-      const prefix = m.sender === me.login ? 'Вы: ' : '';
-      const body = (m.text && m.text.startsWith(IMG_TAG)) ? '📷 Картинка' : m.text;
-      return prefix + body;
-    }
-  }
-  return null;
+  if(peer){ updPeerHd(); await loadMsgs(false); }
 }
 
 function drawSearch(){
@@ -610,17 +525,17 @@ function drawSearch(){
   box.innerHTML = '';
 
   if(q === ''){
-    const friends = users.filter(u => u.login !== me.login && rels.friends.has(u.login));
+    const friends = users.filter(u => u.login !== me.login && chatPeers.has(u.login));
     if(!friends.length){
-      box.innerHTML = '<div style="color:var(--mut);text-align:center;padding:24px 12px;font-size:13px;line-height:1.5">Список друзей пока пуст 🐾<br>Введите <b>@username</b> друга выше, откройте его профиль и нажмите <b>«➕ В друзья»</b>!</div>';
+      box.innerHTML = '<div style="color:var(--mut);text-align:center;padding:24px 12px;font-size:13px;line-height:1.5">У вас пока нет добавленных друзей 🐾<br>Введите точный <b>@username</b> друга выше, чтобы найти его!</div>';
       return;
     }
     const lbl = document.createElement('div');
     lbl.style.cssText = 'font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;padding:4px 8px 8px;';
-    lbl.textContent = `Мои друзья (${friends.length})`;
+    lbl.textContent = 'Ваши друзья';
     box.appendChild(lbl);
 
-    friends.forEach(u => box.appendChild(makeUserRow(u, true, false)));
+    friends.forEach(u => box.appendChild(makeUserRow(u, true)));
     return;
   }
 
@@ -629,38 +544,19 @@ function drawSearch(){
     box.innerHTML = '<div style="color:var(--mut);text-align:center;padding:20px;font-size:13px">Пользователь с таким @username не найден 😿</div>';
     return;
   }
-  found.forEach(u => box.appendChild(makeUserRow(u, true, false)));
+  found.forEach(u => box.appendChild(makeUserRow(u, true)));
 }
 
-function makeUserRow(u, showProfBtn, isChatList){
+function makeUserRow(u, showProfBtn){
   const st = parseSt(u, me.login);
-  const isPin = rels.pinned.has(u.login);
-  const isMute = rels.muted.has(u.login);
-  const isBlk = me.blockedSet.has(u.login);
-  const unr = isChatList ? getUnreadCount(u.login) : 0;
-
-  let subText = st.txt;
-  let subClass = st.typ ? 'typ' : (st.on ? 'on' : '');
-  if(isBlk){
-    subText = '🚫 Заблокирован';
-    subClass = '';
-  } else if(isChatList && !st.typ){
-    const lastPrev = getLastMessagePreview(u.login);
-    if(lastPrev){ subText = lastPrev; subClass = ''; }
-  }
-
   const d = document.createElement('div');
-  d.className = 'u-item' + (peer===u.login && isChatList ? ' act' : '') + (isPin && isChatList ? ' pinned' : '');
+  d.className = 'u-item' + (peer===u.login && !showProfBtn ? ' act' : '');
   d.innerHTML = `
-    ${avaHtml(u.avatar, st.on && !isBlk)}
+    ${avaHtml(u.avatar, st.on)}
     <div class="u-inf">
-      <div class="u-top">
-        <div class="u-nm">${escHtml(st.dispName)} <span style="font-size:11px;color:var(--mut);font-weight:400">@${u.login}</span> ${isMute?'🔕':''}</div>
-        ${isPin && isChatList ? '<span style="font-size:12px">📌</span>' : ''}
-      </div>
-      <div class="u-sub ${subClass}">${escHtml(subText)}</div>
+      <div class="u-nm">${escHtml(st.dispName)} <span style="font-size:12px;color:var(--mut);font-weight:400">@${u.login}</span></div>
+      <div class="u-sub ${st.typ?'typ':(st.on?'on':'')}">${st.txt}</div>
     </div>
-    ${unr > 0 ? `<span class="badge ${isMute?'muted':''}">${unr}</span>` : ''}
     ${showProfBtn ? `<button type="button" class="p-tag" onclick="event.stopPropagation();openProf('${u.login}')">Профиль</button>` : ''}
   `;
   d.onclick = () => openChat(u.login);
@@ -669,123 +565,44 @@ function makeUserRow(u, showProfBtn, isChatList){
 
 function drawChats(){
   const box = document.getElementById('pChats');
-  const list = users.filter(u => u.login !== me.login && (chatPeers.has(u.login) || rels.pinned.has(u.login)));
-
-  // Сортируем: сначала закрепленные, затем по времени последнего сообщения
-  list.sort((a, b) => {
-    const pA = rels.pinned.has(a.login) ? 1 : 0;
-    const pB = rels.pinned.has(b.login) ? 1 : 0;
-    if(pA !== pB) return pB - pA;
-    const lastA = getLastMsgId(a.login);
-    const lastB = getLastMsgId(b.login);
-    return lastB - lastA;
-  });
-
-  // Общий счетчик непрочитанных на вкладке «Чаты»
-  let totalUnread = 0;
-  list.forEach(u => {
-    if(!me.blockedSet.has(u.login)) totalUnread += getUnreadCount(u.login);
-  });
-  const totBadge = document.getElementById('totUnr');
-  if(totalUnread > 0){
-    totBadge.textContent = totalUnread;
-    totBadge.classList.remove('hid');
-  } else {
-    totBadge.classList.add('hid');
-  }
-
+  const list = users.filter(u => u.login !== me.login && chatPeers.has(u.login));
   box.innerHTML = '';
   if(!list.length){
-    box.innerHTML = '<div style="color:var(--mut);text-align:center;padding:26px 14px;font-size:13px;line-height:1.5">Список чатов пуст 🐾<br>Откройте <b>«🔍 Друзья»</b> и найдите собеседника!</div>';
+    box.innerHTML = '<div style="color:var(--mut);text-align:center;padding:26px 14px;font-size:13px;line-height:1.5">Список чатов пуст 🐾<br>Откройте <b>«🔍 Поиск»</b> и введите юзернейм друга!</div>';
     return;
   }
-  list.forEach(u => box.appendChild(makeUserRow(u, false, true)));
+  list.forEach(u => box.appendChild(makeUserRow(u, false)));
 }
 
-function getLastMsgId(otherLogin){
-  const cId = cid(me.login, otherLogin);
-  for(let i = allMsgs.length - 1; i >= 0; i--){
-    if(allMsgs[i].chat_id === cId) return allMsgs[i].id || 0;
-  }
-  return 0;
-}
-
-// ПРОФИЛЬ И УПРАВЛЕНИЕ КОНТАКТОМ
+// ПРОФИЛЬ
 async function openProf(lg){
   const u = lg===me.login ? me : users.find(x=>x.login===lg);
   if(!u) return;
-  profTarget = u.login;
   const st = parseSt(u, me.login);
   setAvaEl(document.getElementById('prAva'), u.avatar);
   document.getElementById('prDisp').textContent = st.dispName;
   document.getElementById('prNm').textContent = `@${u.login}`;
   const stEl = document.getElementById('prSt');
-  stEl.textContent = u.login===me.login ? 'В сети (Ваш профиль)' : (me.blockedSet.has(u.login) ? '🚫 Заблокирован вами' : st.txt);
-  stEl.className = 'u-sub ' + ((st.on||u.login===me.login) && !me.blockedSet.has(u.login) ? 'on' : '');
+  stEl.textContent = u.login===me.login ? 'В сети (Ваш профиль)' : st.txt;
+  stEl.className = 'u-sub ' + (st.on||u.login===me.login ? 'on' : '');
   document.getElementById('prJoin').textContent = st.jn ? new Date(st.jn).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}) : 'Недавно';
 
-  const actsBox = document.getElementById('prActs');
   const btn = document.getElementById('prBtn');
-
   if(u.login===me.login){
-    actsBox.classList.add('hid');
-    document.getElementById('prCnt').textContent = `${rels.friends.size} др.`;
+    document.getElementById('prCnt').textContent = 'Вы';
     btn.textContent = '⚙️ Настройки профиля';
     btn.onclick = () => { document.getElementById('pMod').classList.add('hid'); setTab('set'); };
   } else {
-    actsBox.classList.remove('hid');
-    updateProfActionButtons();
-    const cId = cid(me.login, u.login);
-    const count = allMsgs.filter(m => m.chat_id === cId).length;
-    document.getElementById('prCnt').textContent = count;
-
-    btn.textContent = '💬 Открыть чат';
+    document.getElementById('prCnt').textContent = '...';
+    btn.textContent = '💬 Написать сообщение';
     btn.onclick = () => { document.getElementById('pMod').classList.add('hid'); openChat(u.login); };
+    const mr = await sbGet('kotsms_msgs', `chat_id=eq.${cid(me.login,u.login)}&select=id`);
+    document.getElementById('prCnt').textContent = mr.d ? mr.d.length : 0;
   }
   document.getElementById('pMod').classList.remove('hid');
 }
 
-function updateProfActionButtons(){
-  if(!profTarget || profTarget === me.login) return;
-  const isFr = rels.friends.has(profTarget);
-  const isPn = rels.pinned.has(profTarget);
-  const isMt = rels.muted.has(profTarget);
-  const isBl = me.blockedSet.has(profTarget);
-
-  const bFr = document.getElementById('actFriend');
-  bFr.textContent = isFr ? '✔️ В друзьях' : '➕ В друзья';
-  bFr.classList.toggle('on', isFr);
-
-  const bPn = document.getElementById('actPin');
-  bPn.textContent = isPn ? '📌 Открепить' : '📌 Закрепить';
-  bPn.classList.toggle('on', isPn);
-
-  const bMt = document.getElementById('actMute');
-  bMt.textContent = isMt ? '🔔 Вкл. звук' : '🔕 Заглушить';
-  bMt.classList.toggle('on', isMt);
-
-  const bBl = document.getElementById('actBlock');
-  bBl.textContent = isBl ? '🔓 Разблокировать' : '🚫 Заблокировать';
-}
-
-async function toggleRel(type){
-  if(!profTarget || profTarget === me.login) return;
-  if(type === 'blocked'){
-    if(me.blockedSet.has(profTarget)) me.blockedSet.delete(profTarget);
-    else me.blockedSet.add(profTarget);
-    await pushMyStatus('');
-    if(peer === profTarget) updPeerHd();
-  } else {
-    if(rels[type].has(profTarget)) rels[type].delete(profTarget);
-    else rels[type].add(profTarget);
-    saveLocalRels();
-  }
-  updateProfActionButtons();
-  drawChats();
-  if(!document.getElementById('pSearch').classList.contains('hid')) drawSearch();
-}
-
-// ЧАТ, МГНОВЕННАЯ ОТПРАВКА И ГАЛОЧКИ ПРОЧТЕНИЯ
+// ЧАТ И ГАЛОЧКИ ПРОЧТЕНИЯ
 const cid = (a,b) => [a,b].sort().join('__');
 
 async function openChat(lg){
@@ -799,9 +616,8 @@ async function openChat(lg){
   document.getElementById('cEmpty').classList.add('hid');
   document.getElementById('cAct').classList.remove('hid');
   document.getElementById('appS').classList.add('open');
-
-  renderChatMessages(true);
   drawChats();
+  await loadMsgs(true);
 }
 
 function closeChat(){ document.getElementById('appS').classList.remove('open'); peer = null; }
@@ -809,139 +625,98 @@ function closeChat(){ document.getElementById('appS').classList.remove('open'); 
 function updPeerHd(){
   const u = users.find(x=>x.login===peer);
   if(!u) return;
-  const st = parseSt(u, me.login);
-  const iBlockedHim = me.blockedSet.has(peer);
-  const heBlockedMe = st.blocked.has(me.login);
-
-  const el = document.getElementById('pSt');
-  if(iBlockedHim){
-    el.textContent = '🚫 Вы заблокировали пользователя';
-    el.className = 'u-sub';
-  } else if(heBlockedMe){
-    el.textContent = '🚫 Пользователь ограничил доступ';
-    el.className = 'u-sub';
-  } else {
-    el.textContent = st.txt;
-    el.className = 'u-sub ' + (st.typ ? 'typ' : (st.on ? 'on' : ''));
-  }
-  document.getElementById('pDot').className = 'dot ' + (st.on && !iBlockedHim && !heBlockedMe ? 'on' : '');
-
-  // Блокировка панели ввода, если есть черный список
-  const bar = document.getElementById('chatBar');
-  const blk = document.getElementById('blkBox');
-  if(iBlockedHim || heBlockedMe){
-    bar.classList.add('hid');
-    blk.classList.remove('hid');
-    blk.textContent = iBlockedHim ? 'Вы заблокировали этого пользователя. Нажмите на профиль сверху, чтобы разблокировать.' : 'Вы не можете отправлять сообщения этому пользователю.';
-  } else {
-    bar.classList.remove('hid');
-    blk.classList.add('hid');
-  }
+  const st = parseSt(u, me.login), el = document.getElementById('pSt');
+  el.textContent = st.txt;
+  el.className = 'u-sub ' + (st.typ ? 'typ' : (st.on ? 'on' : ''));
+  document.getElementById('pDot').className = 'dot ' + (st.on ? 'on' : '');
 }
 
 function onTyp(){
-  if(!me || !peer || me.blockedSet.has(peer)) return;
+  if(!me || !peer) return;
   if(!isTyp){
     isTyp = true;
-    pushMyStatus(peer);
+    sbUpd('kotsms_users', `login=eq.${me.login}`, { status: packSt(peer, me.joined, me.dispName, me.readMap) });
   }
   clearTimeout(typT);
-typT = setTimeout(()=>{
-isTyp = false;
-pushMyStatus('');
-}, 2200);
+  typT = setTimeout(()=>{
+    isTyp = false;
+    if(me) sbUpd('kotsms_users', `login=eq.${me.login}`, { status: packSt('', me.joined, me.dispName, me.readMap) });
+  }, 2500);
 }
-function renderChatMessages(forceScroll){
-if(!peer || !me) return;
-const cId = cid(me.login, peer);
-const serverMsgs = allMsgs.filter(m => m.chat_id === cId);
-const localPend = pendingMsgs.filter(m => m.chat_id === cId);
-const combined = [...serverMsgs, ...localPend];
-// Отмечаем входящие сообщения как прочитанные
-if(serverMsgs.length > 0){
-const maxId = serverMsgs[serverMsgs.length - 1].id;
-if((me.readsObj[peer] || 0) < maxId){
-me.readsObj[peer] = maxId;
-me.readMap = buildReadStr(me.readsObj);
-pushMyStatus((isTyp&&peer)?peer:'');
-drawChats();
+
+async function loadMsgs(forceScroll){
+  if(!peer || !me) return;
+  const r = await sbGet('kotsms_msgs', `chat_id=eq.${cid(me.login,peer)}&order=id.asc`);
+  if(!r.d) return;
+
+  const msgs = r.d;
+  if(msgs.length > 0){
+    const maxId = msgs[msgs.length - 1].id;
+    if((me.readsObj[peer] || 0) < maxId){
+      me.readsObj[peer] = maxId;
+      me.readMap = buildReadStr(me.readsObj);
+      sbUpd('kotsms_users', `login=eq.${me.login}`, { status: packSt((isTyp&&peer)?peer:'', me.joined, me.dispName, me.readMap) });
+    }
+  }
+
+  const peerObj = users.find(x=>x.login===peer);
+  const peerReadId = peerObj ? (parseSt(peerObj, me.login).reads[me.login] || 0) : 0;
+
+  const sig = `${msgs.length}_${peerReadId}`;
+  if(sig === lastSig && !forceScroll) return;
+  lastSig = sig;
+
+  const box = document.getElementById('mList');
+  box.innerHTML = '';
+  if(!msgs.length){
+    box.innerHTML = '<div style="margin:auto;color:var(--mut);font-size:13px;background:rgba(15,17,23,.65);padding:9px 15px;border-radius:13px">Напишите первое сообщение! 🐾</div>';
+    return;
+  }
+
+  msgs.forEach(m=>{
+    const isOut = m.sender === me.login;
+    const d = document.createElement('div');
+    d.className = 'msg ' + (isOut ? 'out' : 'in');
+    const tm = new Date(Number(m.time)).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+    let tickHtml = '';
+    if(isOut){
+      const isRead = peerReadId >= m.id;
+      tickHtml = `<span class="ticks ${isRead?'read':''}">${isRead ? '✓✓' : '✓'}</span>`;
+    }
+
+    if(m.text && m.text.startsWith(IMG_TAG)){
+      const src = m.text.slice(IMG_TAG.length);
+      d.innerHTML = `<img src="${src}" onclick="document.getElementById('lbImg').src=this.src;document.getElementById('lb').classList.remove('hid')"><span class="m-meta">${tm}${tickHtml}</span>`;
+    } else {
+      d.innerHTML = `<span class="m-txt">${escHtml(m.text)}</span><span class="m-meta">${tm}${tickHtml}</span>`;
+    }
+    box.appendChild(d);
+  });
+  box.scrollTop = box.scrollHeight;
 }
-}
-const peerObj = users.find(x=>x.login===peer);
-const peerReadId = peerObj ? (parseSt(peerObj, me.login).reads[me.login] || 0) : 0;
-const sig = ${serverMsgs.length}_${localPend.length}_${peerReadId};
-if(sig === lastSig && !forceScroll) return;
-lastSig = sig;
-const box = document.getElementById('mList');
-box.innerHTML = '';
-if(!combined.length){
-box.innerHTML = 'Напишите первое сообщение! 🐾';
-return;
-}
-combined.forEach(m=>{
-const isOut = m.sender === me.login;
-const d = document.createElement('div');
-d.className = 'msg ' + (isOut ? 'out' : 'in');
-const tm = new Date(Number(m.time)).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-let tickHtml = '';
-if(isOut){
-if(m.isPending){
-tickHtml = <span class="ticks">🕒</span>;
-} else {
-const isRead = peerReadId >= m.id;
-tickHtml = <span class="ticks ${isRead?'read':''}">${isRead ? '✓✓' : '✓'}</span>;
-}
-}
-if(m.text && m.text.startsWith(IMG_TAG)){
-const src = m.text.slice(IMG_TAG.length);
-d.innerHTML = <img src="${src}" onclick="document.getElementById('lbImg').src=this.src;document.getElementById('lb').classList.remove('hid')"><span class="m-meta">${tm}${tickHtml}</span>;
-} else {
-d.innerHTML = <span class="m-txt">${escHtml(m.text)}</span><span class="m-meta">${tm}${tickHtml}</span>;
-}
-box.appendChild(d);});
-box.scrollTop = box.scrollHeight;
-}
+
 async function sendMsg(){
-const inp = document.getElementById('mIn'), txt = inp.value.trim();
-if(!txt || !peer || !me) return;
-inp.value = '';
-isTyp = false;
-clearTimeout(typT);
-await sendRawMsg(txt);
+  const inp = document.getElementById('mIn'), txt = inp.value.trim();
+  if(!txt || !peer || !me) return;
+  inp.value = ''; isTyp = false; clearTimeout(typT);
+  await sbAdd('kotsms_msgs', { chat_id:cid(me.login,peer), sender:me.login, text:txt, time:Date.now() });
+  await sbUpd('kotsms_users', `login=eq.${me.login}`, { status: packSt('', me.joined, me.dispName, me.readMap) });
+  await loadMsgs(true);
 }
-// МГНОВЕННАЯ ОТПРАВКА (OPTIMISTIC UI)
-async function sendRawMsg(payloadText){
-const targetPeer = peer;
-const cId = cid(me.login, targetPeer);
-const tempId = 'tmp_' + Date.now() + '_' + Math.random();
-const tempMsg = { id: tempId, chat_id: cId, sender: me.login, text: payloadText, time: Date.now(), isPending: true };
-// 1. Мгновенно рисуем в чате без ожидания ответа сервера
-pendingMsgs.push(tempMsg);
-renderChatMessages(true);
-drawChats();
-// 2. В фоне отправляем в базу
-const res = await sbAdd('kotsms_msgs', { chat_id: cId, sender: me.login, text: payloadText, time: tempMsg.time });
-pendingMsgs = pendingMsgs.filter(m => m.id !== tempId);
-if(res.d && res.d [0]){
-allMsgs.push(res.d [0]);
-if(res.d [0].id > lastGId) lastGId = res.d [0].id;
-}
-pushMyStatus('');
-if(peer === targetPeer) renderChatMessages(true);
-drawChats();
-}
+
 // НАСТРОЙКИ И УВЕДОМЛЕНИЯ
 function drawAvas(){
-const b=document.getElementById('avPick'); b.innerHTML='';
-AVAS.forEach(a=>{
-const d=document.createElement('div'); d.className='av-o'+(me&&me.avatar===a?' sel':''); d.textContent=a;
-d.onclick=async()=>{ if(me){me.avatar=a;setAvaEl(document.getElementById('myAva'),a);drawAvas();await sbUpd('kotsms_users',login=eq.${me.login},{avatar:a});} };
-b.appendChild(d);
-});
+  const b=document.getElementById('avPick'); b.innerHTML='';
+  AVAS.forEach(a=>{
+    const d=document.createElement('div'); d.className='av-o'+(me&&me.avatar===a?' sel':''); d.textContent=a;
+    d.onclick=async()=>{ if(me){me.avatar=a;setAvaEl(document.getElementById('myAva'),a);drawAvas();await sbUpd('kotsms_users',`login=eq.${me.login}`,{avatar:a});} };
+    b.appendChild(d);
+  });
 }
 function drawBgs(){
-const b=document.getElementById('bgPick'), cur=localStorage.getItem('kotsms_chat_bg')||GRADS [0]; b.innerHTML='';
-GRADS.forEach(g=>{ const d=document.createElement('div'); d.className='sw'+(cur===g?' sel':''); d.style.background=g; d.onclick=()=>setBg(g); b.appendChild(d); });
+  const b=document.getElementById('bgPick'), cur=localStorage.getItem('kotsms_chat_bg')||GRADS[0]; b.innerHTML='';
+  GRADS.forEach(g=>{ const d=document.createElement('div'); d.className='sw'+(cur===g?' sel':''); d.style.background=g; d.onclick=()=>setBg(g); b.appendChild(d); });
 }
 function setBg(v){ document.documentElement.style.setProperty('--wall',v); localStorage.setItem('kotsms_chat_bg',v); drawBgs(); }
 function setTheme(t){ document.body.className=t; localStorage.setItem('kotsms_theme',t); }
@@ -949,12 +724,16 @@ function setFs(s){ document.documentElement.style.setProperty('--fs',s); localSt
 function togSnd(){ snd=!snd; localStorage.setItem('kotsms_sound',snd?'on':'off'); document.getElementById('bSnd').textContent=snd?'🔊 Звук: ВКЛ':'🔇 Звук: ВЫКЛ'; }
 async function reqNotif(){ if('Notification' in window){ const p=await Notification.requestPermission(); if(p==='granted')document.getElementById('bNot').textContent='✅ Уведомления включены'; } }
 function alertMsg(s,t){
-if(snd){ try{ const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(550,c.currentTime);o.frequency.exponentialRampToValueAtTime(800,c.currentTime+.09);g.gain.setValueAtTime(.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.1);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.11);}catch(e){} }
-if('Notification' in window&&Notification.permission==='granted'&&(document.hidden||peer!==s)) new Notification(kotSMS • @${s},{body:t.startsWith(IMG_TAG)?'📷 Картинка':t});
+  if(snd){ try{ const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(550,c.currentTime);o.frequency.exponentialRampToValueAtTime(800,c.currentTime+.09);g.gain.setValueAtTime(.05,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.1);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.11);}catch(e){} }
+  if('Notification' in window&&Notification.permission==='granted'&&(document.hidden||peer!==s)) new Notification(`kotSMS • @${s}`,{body:t.startsWith(IMG_TAG)?'📷 Картинка':t});
 }
+
 window.addEventListener('DOMContentLoaded',()=>{
-setFs(sFs); if(!snd) document.getElementById('bSnd').textContent='🔇 Звук: ВЫКЛ';
-if('Notification' in window&&Notification.permission==='granted') document.getElementById('bNot').textContent='✅ Уведомления включены';
-const u=localStorage.getItem('kotsms_user'), p=localStorage.getItem('kotsms_pass');
-if(u&&p) sbGet('kotsms_users',login=eq.${u}).then(r=>{ if(r.d&&r.d [0]&&r.d [0].pass===p) enterApp(r.d [0]); });
+  setFs(sFs); if(!snd) document.getElementById('bSnd').textContent='🔇 Звук: ВЫКЛ';
+  if('Notification' in window&&Notification.permission==='granted') document.getElementById('bNot').textContent='✅ Уведомления включены';
+  const u=localStorage.getItem('kotsms_user'), p=localStorage.getItem('kotsms_pass');
+  if(u&&p) sbGet('kotsms_users',`login=eq.${u}`).then(r=>{ if(r.d&&r.d[0]&&r.d[0].pass===p) enterApp(r.d[0]); });
 });
+</script>
+</body>
+</html>
