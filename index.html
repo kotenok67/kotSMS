@@ -49,7 +49,7 @@
     background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.15s;
   }
   .btn-primary:hover { background: var(--accent-hover); }
-  .error-msg { color: #f87171; font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .error-msg { color: #f87171; font-size: 13px; margin-top: 10px; min-height: 18px; word-break: break-word; }
 
   .app-container {
     width: 100%; max-width: 1000px; height: 100vh; display: flex;
@@ -264,10 +264,13 @@ async function sbSelect(table, query = '') {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
       headers: sbHeaders()
     });
-    if (!res.ok) return null;
-    return await res.json();
+    if (!res.ok) {
+      const txt = await res.text();
+      return { error: `Код ${res.status}: ${txt}` };
+    }
+    return { data: await res.json() };
   } catch (e) {
-    return null;
+    return { error: `Ошибка сети: ${e.message}` };
   }
 }
 
@@ -278,9 +281,13 @@ async function sbInsert(table, row) {
       headers: sbHeaders({ 'Prefer': 'return=representation' }),
       body: JSON.stringify(row)
     });
-    return res.ok;
+    if (!res.ok) {
+      const txt = await res.text();
+      return { error: `Код ${res.status}: ${txt}` };
+    }
+    return { ok: true };
   } catch (e) {
-    return false;
+    return { error: `Ошибка сети: ${e.message}` };
   }
 }
 
@@ -302,9 +309,9 @@ window.addEventListener('DOMContentLoaded', async () => {
   const savedLogin = localStorage.getItem('kotsms_user');
   const savedPass = localStorage.getItem('kotsms_pass');
   if (savedLogin && savedPass) {
-    const rows = await sbSelect('kotsms_users', `login=eq.${savedLogin}`);
-    if (rows && rows.length > 0 && rows[0].pass === savedPass) {
-      loginSuccess(rows[0]);
+    const res = await sbSelect('kotsms_users', `login=eq.${savedLogin}`);
+    if (res.data && res.data.length > 0 && res.data[0].pass === savedPass) {
+      loginSuccess(res.data[0]);
     }
   }
 });
@@ -351,12 +358,14 @@ async function handleAuth() {
   }
 
   errEl.textContent = "Подключение...";
-  const existing = await sbSelect('kotsms_users', `login=eq.${rawLogin}`);
+  const res = await sbSelect('kotsms_users', `login=eq.${rawLogin}`);
 
-  if (!existing) {
-    errEl.textContent = "Ошибка доступа к таблице! Проверьте, что выполнили SQL-запрос в Supabase.";
+  if (res.error) {
+    errEl.textContent = res.error;
     return;
   }
+
+  const existing = res.data;
 
   if (authMode === 'register') {
     if (existing.length > 0) {
@@ -369,9 +378,9 @@ async function handleAuth() {
       avatar: AVATARS[Math.floor(Math.random() * AVATARS.length)],
       status: status
     };
-    const ok = await sbInsert('kotsms_users', newUser);
-    if (!ok) {
-      errEl.textContent = "Не удалось создать аккаунт. Проверьте SQL-таблицы.";
+    const ins = await sbInsert('kotsms_users', newUser);
+    if (ins.error) {
+      errEl.textContent = ins.error;
       return;
     }
     loginSuccess(newUser);
@@ -428,9 +437,9 @@ function switchSideTab(tab) {
 
 async function syncData() {
   if (!currentUser) return;
-  const usersData = await sbSelect('kotsms_users', 'select=*');
-  if (usersData) {
-    allUsers = usersData;
+  const res = await sbSelect('kotsms_users', 'select=*');
+  if (res.data) {
+    allUsers = res.data;
     renderChatsList();
     if (!document.getElementById('paneSearch').classList.contains('hidden')) {
       renderSearch();
@@ -524,9 +533,10 @@ function closeMobileChat() {
 async function loadMessages(forceScroll) {
   if (!activePeer || !currentUser) return;
   const chatId = getChatId(currentUser.login, activePeer);
-  const msgs = await sbSelect('kotsms_msgs', `chat_id=eq.${chatId}&order=id.asc`);
-  if (!msgs) return;
+  const res = await sbSelect('kotsms_msgs', `chat_id=eq.${chatId}&order=id.asc`);
+  if (!res.data) return;
 
+  const msgs = res.data;
   const listEl = document.getElementById('messagesList');
   if (msgs.length === lastMsgCount && !forceScroll) return;
 
